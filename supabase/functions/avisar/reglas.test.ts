@@ -72,6 +72,29 @@ test('pedido listo: encargado o empleado, solo con el pedido listo', () => {
   rechazo(() => avisoDePedido('pedido_listo', 'uid-luis', pedido({ estado: 'preparando' })), 409);
 });
 
+test('pedido nuevo avisa al personal que atiende la estación', () => {
+  const tacos: Persona = {
+    usuarioId: 'u-tacos', uid: 'uid-tacos', rol: 'empleado',
+    permisos: ['pedidos.atender'], puestoId: 'tacos', tokens: [],
+  };
+  const jugos: Persona = {
+    usuarioId: 'u-jugos', uid: 'uid-jugos', rol: 'empleado',
+    permisos: ['pedidos.atender'], puestoId: 'jugos', tokens: [],
+  };
+  const p = pedido({
+    estado: 'por_pagar',
+    puestoId: 'tacos',
+    personal: [beto, tacos, jugos],
+  });
+  const aviso = avisoDePedido('pedido_nuevo', 'uid-ana', p);
+  assert.deepEqual(
+    aviso.destinatarios.map((x) => x.usuarioId).sort(),
+    ['u-beto', 'u-tacos'],
+  );
+  assert.equal(aviso.titulo, 'Nuevo pedido');
+  rechazo(() => avisoDePedido('pedido_nuevo', 'uid-tacos', p), 403);
+});
+
 test('la solicitud de trabajo le llega a los encargados de esa cafetería', () => {
   const a = avisoDeSolicitud({ nombre: 'Rosa Medina', personal: [beto, luis] });
   assert.deepEqual(a.destinatarios, [beto]);

@@ -988,8 +988,8 @@ mutation CancelarMiPedido($id: UUID!) @auth(level: USER) {
 
 # HU-08 con Supabase Storage: el alumno ya subió su comprobante a su carpeta
 # (<uid>/...) del bucket privado "comprobantes" y aquí lo liga a su pedido.
-# Solo el dueño, solo mientras esté por pagar, y la ruta debe estar en su
-# carpeta. Devuelve null si no se cumplió alguna condición.
+# Solo el dueño, mientras esté por pagar o en revisión, y la ruta debe estar en
+# su carpeta. Devuelve null si no se cumplió alguna condición.
 mutation EnviarComprobante($pedidoId: UUID!, $ruta: String!)
   @auth(expr: "auth != null && vars.ruta.startsWith(auth.uid + '/') && vars.ruta.size() <= 200 && !vars.ruta.contains('..')") {
   resultado: _executeReturningFirst(
@@ -997,7 +997,7 @@ mutation EnviarComprobante($pedidoId: UUID!, $ruta: String!)
     UPDATE pedido
     SET estado = 'pago_en_revision', comprobante_url = $3, motivo_rechazo_pago = NULL
     WHERE id = $2::uuid
-      AND estado = 'por_pagar'
+      AND estado IN ('por_pagar', 'pago_en_revision')
       AND usuario_id = (SELECT usuario_id FROM autenticacion WHERE firebase_auth_uid = $1)
     RETURNING estado
     """

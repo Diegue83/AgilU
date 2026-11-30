@@ -132,6 +132,7 @@ class MockPedidoRepository implements PedidoRepository {
       recogerA: t.recogerA,
       total: t.total,
       cafeteria: t.cafeteria,
+      comprobanteUrl: t.comprobanteUrl,
       pagadoEn: t.pagadoEn,
       lineas: t.lineas,
       alRecoger: t.alRecoger,
@@ -154,6 +155,7 @@ class MockPedidoRepository implements PedidoRepository {
       banco: t.banco,
       clabe: t.clabe,
       titular: t.titular,
+      comprobanteUrl: t.comprobanteUrl,
       lineas: t.lineas,
     );
   }

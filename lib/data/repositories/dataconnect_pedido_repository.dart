@@ -137,6 +137,7 @@ class DataConnectPedidoRepository implements PedidoRepository {
       titular:
           p.puesto?.clabe != null ? p.puesto!.titular : p.cafeteria.titular,
       estacion: p.puesto?.nombre,
+      comprobanteUrl: p.comprobanteUrl,
       motivoRechazo: p.motivoRechazoPago,
       pagadoEn: p.pagadoEn?.toDateTime().toLocal(),
       codigoEntrega: p.codigoEntrega,

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/conector.dart';
 import '../../dataconnect_generated/agilu.dart';
@@ -43,7 +44,7 @@ class AvisoAbierto {
         'pago_rechazado' ||
         'pedido_listo' when pedidoId != null =>
           DestinoAviso.ticket,
-        'comprobante' || 'solicitud' => DestinoAviso.panel,
+        'comprobante' || 'pedido_nuevo' || 'solicitud' => DestinoAviso.panel,
         _ => DestinoAviso.ninguno,
       };
 }
@@ -92,9 +93,12 @@ class FcmAvisosRepository implements AvisosRepository {
 
   @override
   Stream<String> get enPrimerPlano => pushDisponible
-      ? FirebaseMessaging.onMessage
-          .map((m) => m.notification?.body ?? '')
-          .where((t) => t.isNotEmpty)
+      ? FirebaseMessaging.onMessage.map((m) {
+          if (m.data['evento'] == 'pedido_nuevo') {
+            unawaited(SystemSound.play(SystemSoundType.alert));
+          }
+          return m.notification?.body ?? '';
+        }).where((t) => t.isNotEmpty)
       : const Stream.empty();
 
   @override

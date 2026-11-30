@@ -4,6 +4,7 @@
 
 export type Evento =
   | 'comprobante'
+  | 'pedido_nuevo'
   | 'pago_validado'
   | 'pago_rechazado'
   | 'pedido_listo'
@@ -11,6 +12,7 @@ export type Evento =
 
 export const EVENTOS: Evento[] = [
   'comprobante',
+  'pedido_nuevo',
   'pago_validado',
   'pago_rechazado',
   'pedido_listo',
@@ -85,6 +87,16 @@ export function avisoDePedido(evento: Evento, uid: string, p: PedidoParaAviso): 
         mensaje: `El pedido ${folio} espera que valides el pago.`,
         destinatarios: conPermiso(p.personal, 'pagos.validar').filter((x) => atiende(x, p)),
       };
+    case 'pedido_nuevo':
+      if (p.alumno.uid !== uid) throw new AvisoRechazado(403, 'El pedido no es tuyo.');
+      if (['cancelado', 'no_recogido', 'entregado'].includes(p.estado)) {
+        throw new AvisoRechazado(409, 'El pedido ya no está pendiente.');
+      }
+      return {
+        titulo: 'Nuevo pedido',
+        mensaje: `El pedido ${folio} espera atención.`,
+        destinatarios: conPermiso(p.personal, 'pedidos.atender').filter((x) => atiende(x, p)),
+      };
     case 'pago_validado':
       if (!esPersonalDe(uid, p, 'pagos.validar')) throw new AvisoRechazado(403, 'No validas pagos en esta cafetería.');
       if (!p.pagadoEn || !['pendiente', 'preparando', 'listo'].includes(p.estado)) {
@@ -148,6 +160,7 @@ export function quierePush(x: Persona, evento: Evento): boolean {
   if (!a) return true;
   switch (evento) {
     case 'pedido_listo':
+    case 'pedido_nuevo':
       return a.pedidoListo;
     case 'pago_validado':
     case 'pago_rechazado':

@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:agilu/data/models/ticket.dart';
 import 'package:agilu/data/repositories/almacen_archivos.dart';
 import 'package:agilu/data/repositories/pagos_repository.dart';
-import 'package:agilu/ui/encargado/pagos/pagos_view.dart';
+import 'package:agilu/ui/comun/imagen_comprobante.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';

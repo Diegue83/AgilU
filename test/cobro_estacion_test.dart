@@ -3,6 +3,7 @@ import 'package:agilu/data/models/pedido.dart';
 import 'package:agilu/data/models/producto.dart';
 import 'package:agilu/data/repositories/auth_repository.dart';
 import 'package:agilu/data/repositories/estacion_repository.dart';
+import 'package:agilu/data/repositories/notificador.dart';
 import 'package:agilu/data/repositories/pedido_repository.dart';
 import 'package:agilu/ui/cart/cart_view_model.dart';
 import 'package:agilu/ui/encargado/estaciones/estaciones_view_model.dart';
@@ -53,8 +54,9 @@ void main() {
     return auth;
   }
 
-  CartViewModel carrito() {
-    final vm = CartViewModel(ahora: () => ahora)..configurarCafeteria(_central);
+  CartViewModel carrito({Notificador? avisos}) {
+    final vm = CartViewModel(ahora: () => ahora, avisos: avisos)
+      ..configurarCafeteria(_central);
     vm.agregar(_p('torta', 'Tortas', 50));
     vm.agregar(_p('torta', 'Tortas', 50));
     vm.agregar(_p('agua', 'Tiendita', 15));
@@ -76,6 +78,21 @@ void main() {
     expect(r.otros.single.estacion, 'Tiendita');
     expect(r.aviso, isNull);
     expect(vm.vacio, isTrue);
+  });
+
+  test('cada pedido por estación avisa al personal correspondiente', () async {
+    final avisos = MockNotificador();
+    final vm = carrito(avisos: avisos);
+    await vm.confirmar(await sesion(), _Registra());
+    await _esperar();
+
+    expect(
+      avisos.enviados,
+      [
+        (EventoAviso.pedidoNuevo, 'p1'),
+        (EventoAviso.pedidoNuevo, 'p2'),
+      ],
+    );
   });
 
   test('si una estación rechaza, sus productos se quedan en el carrito',

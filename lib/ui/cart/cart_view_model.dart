@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../core/app_config.dart';
@@ -10,12 +12,16 @@ import '../../data/models/pedido.dart';
 import '../../data/models/producto.dart';
 import '../../data/models/ticket.dart';
 import '../../data/repositories/auth_repository.dart';
+import '../../data/repositories/notificador.dart';
 import '../../data/repositories/pedido_repository.dart';
 
 class CartViewModel extends ChangeNotifier {
-  CartViewModel({DateTime Function()? ahora}) : _ahora = ahora ?? DateTime.now;
+  CartViewModel({DateTime Function()? ahora, Notificador? avisos})
+      : _ahora = ahora ?? DateTime.now,
+        _avisos = avisos;
 
   final DateTime Function() _ahora;
+  final Notificador? _avisos;
   final Map<String, ItemCarrito> _items = {};
 
   List<ItemCarrito> get items => _items.values.toList();
@@ -272,7 +278,11 @@ class CartViewModel extends ChangeNotifier {
             folio: creado.folio,
             recogerA: hora,
             total: pedido.total,
-            estacion: estacion));
+            estacion: estacion,
+            pagoAlRecoger: alRecoger));
+        unawaited(
+            _avisos?.avisar(EventoAviso.pedidoNuevo, pedidoId: creado.id) ??
+                Future<void>.value());
         for (final i in lineas) {
           _items.remove(i.producto.id);
         }
@@ -306,6 +316,7 @@ class CartViewModel extends ChangeNotifier {
       recogerA: hora,
       total: creados.first.total,
       estacion: creados.first.estacion,
+      pagoAlRecoger: alRecoger,
       otros: creados.skip(1).toList(),
       aviso: fallas.isEmpty
           ? null

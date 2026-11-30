@@ -172,7 +172,8 @@ Future<void> main() async {
               : MockContadoresRepository()),
         ),
         // Estado compartido del carrito.
-        ChangeNotifierProvider(create: (_) => CartViewModel()),
+        ChangeNotifierProvider(
+            create: (ctx) => CartViewModel(avisos: ctx.read<Notificador>())),
         // Actualización desde los releases de GitHub (solo el APK de Android).
         ChangeNotifierProvider(
           create: (_) => ActualizacionController(

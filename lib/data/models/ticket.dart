@@ -25,6 +25,7 @@ class TicketPedido {
   final String? banco;
   final String? clabe;
   final String? titular;
+  final String? comprobanteUrl;
   final String? motivoRechazo;
   final DateTime? pagadoEn;
   final String? codigoEntrega;
@@ -49,6 +50,7 @@ class TicketPedido {
     this.banco,
     this.clabe,
     this.titular,
+    this.comprobanteUrl,
     this.motivoRechazo,
     this.pagadoEn,
     this.codigoEntrega,
@@ -102,6 +104,10 @@ class TicketPedido {
           ].contains(estado);
 
   bool get esperaComprobante => estado == EstadoPedido.porPagar;
+
+  /// Puede subir o reemplazar el comprobante hasta que el pago se resuelva.
+  bool get puedeSubirComprobante =>
+      estado == EstadoPedido.porPagar || estado == EstadoPedido.pagoEnRevision;
 
   /// El alumno puede cancelar mientras la cocina no empiece a prepararlo.
   bool get sePuedeCancelar => const [

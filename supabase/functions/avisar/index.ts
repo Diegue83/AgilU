@@ -203,7 +203,16 @@ async function enviarPush(aviso: Aviso, datos: Record<string, string>): Promise<
       method: 'POST',
       headers: { Authorization: `Bearer ${await accesoGoogle()}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        message: { token, notification: { title: aviso.titulo, body: aviso.mensaje }, data: datos },
+        message: {
+          token,
+          notification: { title: aviso.titulo, body: aviso.mensaje },
+          data: datos,
+          android: {
+            priority: 'high',
+            notification: { channel_id: 'agilu_pedidos', sound: 'default' },
+          },
+          apns: { payload: { aps: { sound: 'default' } } },
+        },
       }),
     });
     if (r.ok) {

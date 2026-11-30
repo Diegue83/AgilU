@@ -46,6 +46,9 @@ class ResultadoPedido {
   /// Estación que cobra este pedido.
   final String estacion;
 
+  /// El alumno paga en la cafetería al recoger.
+  final bool pagoAlRecoger;
+
   /// Los demás pedidos del mismo carrito: cada estación cobra el suyo.
   final List<ResultadoPedido> otros;
 
@@ -58,6 +61,7 @@ class ResultadoPedido {
       required this.recogerA,
       required this.total,
       this.estacion = '',
+      this.pagoAlRecoger = false,
       this.otros = const [],
       this.aviso});
 }

@@ -89,7 +89,7 @@ class TicketViewModel extends ChangeNotifier {
   }
 
   Future<bool> subirComprobante(Uint8List bytes, String tipo) async {
-    if (subiendo || !(ticket?.esperaComprobante ?? false)) return false;
+    if (subiendo || !(ticket?.puedeSubirComprobante ?? false)) return false;
     subiendo = true;
     error = null;
     notifyListeners();

@@ -49,7 +49,10 @@ void main() {
             Uint8List.fromList([0xff, 0xd8, 0xff]), 'image/jpeg'),
         isTrue);
     expect(vm.ticket!.estado, EstadoPedido.pagoEnRevision);
-    expect(await vm.subirComprobante(Uint8List(3), 'image/jpeg'), isFalse);
+    expect(
+        await vm.subirComprobante(
+            Uint8List.fromList([0xff, 0xd8, 0xff]), 'image/jpeg'),
+        isTrue);
   });
 
   test('los estados de la base se leen con su clave', () {

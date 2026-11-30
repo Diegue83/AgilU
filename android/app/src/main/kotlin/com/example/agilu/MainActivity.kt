@@ -1,5 +1,9 @@
 package com.example.agilu
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -13,6 +17,7 @@ import java.io.File
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        crearCanalDePedidos()
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "agilu/actualizacion")
             .setMethodCallHandler { llamada, resultado ->
                 when (llamada.method) {
@@ -35,6 +40,28 @@ class MainActivity : FlutterActivity() {
                     else -> resultado.notImplemented()
                 }
             }
+    }
+
+    private fun crearCanalDePedidos() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        val manager = getSystemService(NotificationManager::class.java)
+        if (manager.getNotificationChannel("agilu_pedidos") != null) return
+        val audio = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+            .build()
+        val canal = NotificationChannel(
+            "agilu_pedidos",
+            "Pedidos nuevos",
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = "Avisos de nuevos pedidos para el personal."
+            enableVibration(true)
+            setSound(
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION),
+                audio,
+            )
+        }
+        manager.createNotificationChannel(canal)
     }
 
     private fun version(): Map<String, Any?> {

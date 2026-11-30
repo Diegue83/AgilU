@@ -11,6 +11,7 @@ import '../../data/models/pedido.dart';
 import '../../data/models/pedido_panel.dart';
 import '../../data/models/ticket.dart';
 import '../../data/repositories/pedido_repository.dart';
+import '../comun/imagen_comprobante.dart';
 import 'ticket_view_model.dart';
 
 /// Pantalla que aparece al confirmar un pedido: muestra el ticket.
@@ -119,20 +120,35 @@ class _Ticket extends StatelessWidget {
                             children: [
                               if (otros.isNotEmpty) ...[
                                 Text(
-                                    'Tu compra se dividió en ${otros.length + 1} '
-                                    'pedidos: cada estación cobra y entrega el '
-                                    'suyo. Este es el de ${t.estacion ?? 'la cafetería'}.'),
+                                  'Tickets de esta compra (${otros.length + 1})',
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                                const SizedBox(height: 4),
+                                const Text(
+                                    'Cada estación cobra y entrega su pedido.'),
+                                ListTile(
+                                  contentPadding: EdgeInsets.zero,
+                                  title: Text(
+                                      '${t.folio} · ${t.estacion ?? 'Cafetería'}'),
+                                  subtitle: Text(
+                                      '${t.etiquetaEstado} · \$${t.total.toStringAsFixed(2)}'),
+                                  trailing: const Icon(Icons.receipt_long),
+                                ),
                                 for (final o in otros)
-                                  TextButton.icon(
-                                    onPressed: () => Navigator.push(
+                                  ListTile(
+                                    contentPadding: EdgeInsets.zero,
+                                    title: Text('${o.folio} · ${o.estacion}'),
+                                    subtitle: Text(
+                                      '${o.pagoAlRecoger ? 'Pendiente · paga al recoger' : 'Pendiente de pago'} · '
+                                      '\$${o.total.toStringAsFixed(2)}',
+                                    ),
+                                    trailing: const Icon(Icons.chevron_right),
+                                    onTap: () => Navigator.push(
                                       context,
                                       MaterialPageRoute(
                                           builder: (_) =>
                                               TicketView(pedidoId: o.id)),
                                     ),
-                                    icon: const Icon(Icons.receipt_long),
-                                    label: Text('${o.folio} · ${o.estacion} · '
-                                        '\$${o.total.toStringAsFixed(2)}'),
                                   ),
                               ],
                               if (aviso != null)
@@ -257,13 +273,6 @@ class _Ticket extends StatelessWidget {
                               color: Theme.of(context).colorScheme.error),
                         ),
                       ],
-                      const SizedBox(height: 12),
-                      FilledButton.icon(
-                        onPressed:
-                            vm.subiendo ? null : () => _subir(context, vm),
-                        icon: const Icon(Icons.upload_file),
-                        label: const Text('Subir comprobante'),
-                      ),
                     ],
                     if (t.estado == EstadoPedido.pagoEnRevision) ...[
                       const SizedBox(height: 16),
@@ -271,6 +280,29 @@ class _Ticket extends StatelessWidget {
                         'Recibimos tu comprobante. La cafetería lo está revisando; '
                         'tu pedido entra a cocina en cuanto se valide.',
                         textAlign: TextAlign.center,
+                      ),
+                    ],
+                    if (t.comprobanteUrl != null) ...[
+                      const SizedBox(height: 12),
+                      Text('Comprobante enviado',
+                          style: Theme.of(context).textTheme.titleSmall),
+                      const SizedBox(height: 6),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: ImagenComprobante(ubicacion: t.comprobanteUrl!),
+                      ),
+                    ],
+                    if (t.puedeSubirComprobante) ...[
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed:
+                            vm.subiendo ? null : () => _subir(context, vm),
+                        icon: Icon(t.comprobanteUrl == null
+                            ? Icons.upload_file
+                            : Icons.edit),
+                        label: Text(t.comprobanteUrl == null
+                            ? 'Subir comprobante'
+                            : 'Cambiar comprobante'),
                       ),
                     ],
                     if (vm.subiendo) const LinearProgressIndicator(),

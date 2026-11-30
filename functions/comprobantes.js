@@ -4,8 +4,8 @@ const { validarImagen, ErrorDeFoto } = require('./fotos');
 
 const UUID = /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
 
-// Solo el alumno dueño del pedido puede subir su comprobante, y solo mientras
-// el pedido está por pagar.
+// Solo el alumno dueño puede subir o reemplazar el comprobante mientras el
+// pago está pendiente de validación.
 const PEDIDO_DEL_ALUMNO = `
   query PedidoDelAlumno($id: UUID!, $uid: String!) {
     pedidos(
@@ -47,7 +47,7 @@ async function subirComprobante({ uid, pedidoId, imagenBase64, tipo }, { dataCon
   });
   const pedido = res.data.pedidos[0];
   if (!pedido) throw new ErrorDeFoto('permission-denied', 'El pedido no es tuyo.');
-  if (pedido.estado !== 'por_pagar') {
+  if (!['por_pagar', 'pago_en_revision'].includes(pedido.estado)) {
     throw new ErrorDeFoto('failed-precondition', 'Este pedido ya no espera comprobante.');
   }
 

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 /// de Supabase. Ver supabase/functions/avisar.
 enum EventoAviso {
   comprobante('comprobante'),
+  pedidoNuevo('pedido_nuevo'),
   pagoValidado('pago_validado'),
   pagoRechazado('pago_rechazado'),
   pedidoListo('pedido_listo'),
