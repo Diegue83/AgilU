@@ -1825,13 +1825,11 @@ String nombre = ...;
 double precio = ...;
 String puestoId = ...;
 bool disponible = ...;
-int tiempoPreparacionMinutos = ...;
 AgiluConnector.instance.crearMiProducto(
   nombre: nombre,
   precio: precio,
   puestoId: puestoId,
   disponible: disponible,
-  tiempoPreparacionMinutos: tiempoPreparacionMinutos,
 ).execute();
 ```
 
@@ -1847,6 +1845,10 @@ class CrearMiProductoVariablesBuilder {
   }
   CrearMiProductoVariablesBuilder preparacionInmediata(bool? t) {
    _preparacionInmediata.value = t;
+   return this;
+  }
+  CrearMiProductoVariablesBuilder tiempoPreparacionMinutos(int t) {
+   _tiempoPreparacionMinutos.value = t;
    return this;
   }
   CrearMiProductoVariablesBuilder controlarStock(bool? t) {
@@ -1865,10 +1867,10 @@ AgiluConnector.instance.crearMiProducto(
   precio: precio,
   puestoId: puestoId,
   disponible: disponible,
-  tiempoPreparacionMinutos: tiempoPreparacionMinutos,
 )
 .descripcion(descripcion)
 .preparacionInmediata(preparacionInmediata)
+.tiempoPreparacionMinutos(tiempoPreparacionMinutos)
 .controlarStock(controlarStock)
 .cantidadEnStock(cantidadEnStock)
 .execute();
@@ -1890,7 +1892,6 @@ final result = await AgiluConnector.instance.crearMiProducto(
   precio: precio,
   puestoId: puestoId,
   disponible: disponible,
-  tiempoPreparacionMinutos: tiempoPreparacionMinutos,
 );
 CrearMiProductoData data = result.data;
 final ref = result.ref;
@@ -1904,14 +1905,12 @@ String nombre = ...;
 double precio = ...;
 String puestoId = ...;
 bool disponible = ...;
-int tiempoPreparacionMinutos = ...;
 
 final ref = AgiluConnector.instance.crearMiProducto(
   nombre: nombre,
   precio: precio,
   puestoId: puestoId,
   disponible: disponible,
-  tiempoPreparacionMinutos: tiempoPreparacionMinutos,
 ).ref();
 ref.execute();
 ```
@@ -1925,14 +1924,12 @@ String nombre = ...;
 double precio = ...;
 String puestoId = ...;
 bool disponible = ...;
-int tiempoPreparacionMinutos = ...;
 AgiluConnector.instance.editarMiProducto(
   id: id,
   nombre: nombre,
   precio: precio,
   puestoId: puestoId,
   disponible: disponible,
-  tiempoPreparacionMinutos: tiempoPreparacionMinutos,
 ).execute();
 ```
 
@@ -1948,6 +1945,10 @@ class EditarMiProductoVariablesBuilder {
   }
   EditarMiProductoVariablesBuilder preparacionInmediata(bool? t) {
    _preparacionInmediata.value = t;
+   return this;
+  }
+  EditarMiProductoVariablesBuilder tiempoPreparacionMinutos(int t) {
+   _tiempoPreparacionMinutos.value = t;
    return this;
   }
   EditarMiProductoVariablesBuilder controlarStock(bool? t) {
@@ -1967,10 +1968,10 @@ AgiluConnector.instance.editarMiProducto(
   precio: precio,
   puestoId: puestoId,
   disponible: disponible,
-  tiempoPreparacionMinutos: tiempoPreparacionMinutos,
 )
 .descripcion(descripcion)
 .preparacionInmediata(preparacionInmediata)
+.tiempoPreparacionMinutos(tiempoPreparacionMinutos)
 .controlarStock(controlarStock)
 .cantidadEnStock(cantidadEnStock)
 .execute();
@@ -1993,7 +1994,6 @@ final result = await AgiluConnector.instance.editarMiProducto(
   precio: precio,
   puestoId: puestoId,
   disponible: disponible,
-  tiempoPreparacionMinutos: tiempoPreparacionMinutos,
 );
 EditarMiProductoData data = result.data;
 final ref = result.ref;
@@ -2008,7 +2008,6 @@ String nombre = ...;
 double precio = ...;
 String puestoId = ...;
 bool disponible = ...;
-int tiempoPreparacionMinutos = ...;
 
 final ref = AgiluConnector.instance.editarMiProducto(
   id: id,
@@ -2016,7 +2015,6 @@ final ref = AgiluConnector.instance.editarMiProducto(
   precio: precio,
   puestoId: puestoId,
   disponible: disponible,
-  tiempoPreparacionMinutos: tiempoPreparacionMinutos,
 ).ref();
 ref.execute();
 ```

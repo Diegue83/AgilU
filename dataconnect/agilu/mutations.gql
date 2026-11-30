@@ -375,7 +375,7 @@ mutation CrearMiProducto(
   $puestoId: UUID!
   $disponible: Boolean!
   $preparacionInmediata: Boolean
-  $tiempoPreparacionMinutos: Int!
+  $tiempoPreparacionMinutos: Int! = 10
   $controlarStock: Boolean
   $cantidadEnStock: Int
 ) @auth(expr: "auth != null && (!has(vars.cantidadEnStock) || vars.cantidadEnStock == null || (vars.cantidadEnStock >= 0 && vars.cantidadEnStock <= 9999))")
@@ -445,7 +445,7 @@ mutation EditarMiProducto(
   $puestoId: UUID!
   $disponible: Boolean!
   $preparacionInmediata: Boolean
-  $tiempoPreparacionMinutos: Int!
+  $tiempoPreparacionMinutos: Int! = 10
   $controlarStock: Boolean
   $cantidadEnStock: Int
 ) @auth(expr: "auth != null && (!has(vars.cantidadEnStock) || vars.cantidadEnStock == null || (vars.cantidadEnStock >= 0 && vars.cantidadEnStock <= 9999))")

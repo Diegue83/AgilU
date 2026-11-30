@@ -59,11 +59,12 @@ class DataConnectProductoRepository implements ProductoRepository {
         precio: d.precio,
         puestoId: d.estacionId,
         disponible: d.disponible,
-        tiempoPreparacionMinutos:
-            d.preparacionInmediata ? 0 : d.preparacionMinutos,
       )
       .descripcion(d.descripcion.isEmpty ? null : d.descripcion)
       .preparacionInmediata(d.preparacionInmediata)
+      .tiempoPreparacionMinutos(
+        d.preparacionInmediata ? 0 : d.preparacionMinutos,
+      )
       .controlarStock(d.controlarStock)
       .cantidadEnStock(d.existencias)
       .execute();
@@ -76,11 +77,12 @@ class DataConnectProductoRepository implements ProductoRepository {
         precio: d.precio,
         puestoId: d.estacionId,
         disponible: d.disponible,
-        tiempoPreparacionMinutos:
-            d.preparacionInmediata ? 0 : d.preparacionMinutos,
       )
       .descripcion(d.descripcion.isEmpty ? null : d.descripcion)
       .preparacionInmediata(d.preparacionInmediata)
+      .tiempoPreparacionMinutos(
+        d.preparacionInmediata ? 0 : d.preparacionMinutos,
+      )
       .controlarStock(d.controlarStock)
       .cantidadEnStock(d.existencias)
       .execute();

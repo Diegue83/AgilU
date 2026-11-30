@@ -1,4 +1,5 @@
 type Autenticacion @table(key: "firebaseAuthUid") {
+  id: UUID! @default(expr: "uuidV4()")
   firebaseAuthUid: String! @default(expr: "auth.uid")
   correoElectronico: String!
   usuario: Usuario! @unique
@@ -164,6 +165,7 @@ type CarritoItem @table {
 # HU-05: token de FCM de cada dispositivo con sesión. Un token pertenece a un
 # solo usuario; si otro inicia sesión en el mismo teléfono, el token cambia de dueño.
 type DispositivoToken @table(key: "token") {
+  id: UUID! @default(expr: "uuidV4()")
   token: String!
   plataforma: String!
   actualizado: Timestamp! @default(expr: "request.time")
