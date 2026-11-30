@@ -18,6 +18,8 @@ class TicketPedido {
   final String referencia;
   final EstadoPedido estado;
   final DateTime recogerA;
+  final int preparacionMinutos;
+  final bool recogidaAjustada;
   final double total;
   final String? notas;
   final String cafeteria;
@@ -45,6 +47,8 @@ class TicketPedido {
     required this.recogerA,
     required this.total,
     required this.cafeteria,
+    this.preparacionMinutos = 0,
+    this.recogidaAjustada = false,
     this.notas,
     this.ubicacion,
     this.banco,

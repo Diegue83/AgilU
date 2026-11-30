@@ -76,6 +76,7 @@ class DataConnectMenuRepository implements MenuRepository {
         ofertaHasta: p.ofertaHasta?.toDateTime().toLocal(),
         esEspecialidad: p.esEspecialidad,
         preparacionInmediata: p.preparacionInmediata,
+        preparacionMinutos: p.tiempoPreparacionMinutos,
         controlarStock: p.controlarStock,
         existencias: p.cantidadEnStock,
       );

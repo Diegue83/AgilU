@@ -21,6 +21,7 @@ query ListarMenu
     ofertaHasta
     esEspecialidad
     preparacionInmediata
+    tiempoPreparacionMinutos
     puesto {
       id
       nombre
@@ -90,6 +91,8 @@ query MiPedido($id: UUID!) @auth(level: USER) {
     codigoEntrega
     entregadoEn
     grupoCompra
+    tiempoPreparacionMinutos
+    recogidaAjustada
     puesto {
       nombre
       banco
@@ -228,6 +231,7 @@ query MisProductos @auth(level: USER) {
     ofertaHasta
     esEspecialidad
     preparacionInmediata
+    tiempoPreparacionMinutos
     puesto {
       id
       nombre
@@ -280,6 +284,7 @@ query DiagnosticarPedido(
   $recogerA: Timestamp!
   $items: Any!
   $pagoAlRecoger: Boolean
+  $grupo: UUID
 ) @auth(level: USER) {
   diagnostico: _selectFirst(
     sql: """
@@ -297,7 +302,10 @@ query DiagnosticarPedido(
         FROM jsonb_array_elements($4::jsonb) AS e
       ),
       validos AS (
-        SELECT i.producto_id, p.preparacion_inmediata FROM pedidos_items i
+        SELECT i.producto_id, i.cantidad, p.preparacion_inmediata,
+               CASE WHEN p.preparacion_inmediata THEN 0
+                    ELSE p.tiempo_preparacion_minutos END AS tiempo_preparacion_minutos
+        FROM pedidos_items i
         JOIN producto p ON p.id = i.producto_id
         JOIN puesto e ON e.id = p.puesto_id
         WHERE p.disponible AND NOT p.eliminado AND e.activo
@@ -325,7 +333,8 @@ query DiagnosticarPedido(
       WHEN coalesce($5::boolean, false)
            AND (SELECT count(*) FROM pedido c
           WHERE c.usuario_id = (SELECT usuario_id FROM cliente) AND c.es_credito AND c.pagado_en IS NULL
-            AND c.estado <> 'cancelado') > 0
+            AND c.estado <> 'cancelado'
+            AND ($6::uuid IS NULL OR c.grupo_compra IS DISTINCT FROM $6::uuid)) > 0
         THEN 'Ya tienes un pedido para pagar al recoger. Págalo antes de pedir otro así.'
       WHEN coalesce($5::boolean, false)
            AND greatest(0, 100 - coalesce((
@@ -335,7 +344,11 @@ query DiagnosticarPedido(
                           CASE WHEN n.es_credito THEN n.pagado_en ELSE n.recoger_a END) / 86400))::int
                  END)
           FROM pedido n
-          WHERE n.usuario_id = (SELECT usuario_id FROM cliente) AND n.estado = 'no_recogido'), 0))::int < 100
+          WHERE n.usuario_id = (SELECT usuario_id FROM cliente)
+            AND (n.estado = 'no_recogido' OR
+                 (n.es_credito AND n.pagado_en IS NULL AND n.estado <> 'cancelado'))
+            AND ($6::uuid IS NULL OR n.grupo_compra IS DISTINCT FROM $6::uuid)
+        ), 0))::int < 100
         THEN 'Para pagar al recoger necesitas 100 de confianza. Paga por transferencia.'
       WHEN NOT EXISTS (SELECT 1 FROM caf WHERE activa) THEN 'La cafetería no está recibiendo pedidos.'
       WHEN EXISTS (SELECT 1 FROM faltan)
@@ -351,8 +364,16 @@ query DiagnosticarPedido(
       WHEN (SELECT $3::timestamptz < now() + make_interval(mins =>
               CASE WHEN permitir_inmediatos
                         AND NOT EXISTS (SELECT 1 FROM validos WHERE NOT preparacion_inmediata)
-                   THEN 0 ELSE greatest(anticipacion_minutos - 5, 0) END) FROM m)
-        THEN 'Los pedidos requieren ' || (SELECT anticipacion_minutos FROM caf) || ' minutos de anticipación. Elige otra hora.'
+                   THEN 0
+                   ELSE greatest(anticipacion_minutos,
+                     coalesce((SELECT sum(tiempo_preparacion_minutos * cantidad)
+                               FROM validos), 0))
+              END) FROM m)
+        THEN 'La hora elegida debe permitir al menos ' ||
+             (SELECT greatest(anticipacion_minutos,
+               coalesce((SELECT sum(tiempo_preparacion_minutos * cantidad)
+                         FROM validos), 0)) FROM caf) ||
+             ' minutos de anticipación y preparación.'
       WHEN (SELECT count(*) FROM pedido o WHERE o.cafeteria_id = $2::uuid
               AND o.recoger_a = $3::timestamptz AND o.estado <> 'cancelado')
            >= (SELECT capacidad_por_franja FROM caf)
@@ -360,7 +381,7 @@ query DiagnosticarPedido(
       ELSE 'No se pudo registrar el pedido. Intenta de nuevo.'
     END AS motivo
     """
-    params: [{ _expr: "auth.uid" }, $cafeteriaId, $recogerA, $items, $pagoAlRecoger]
+    params: [{ _expr: "auth.uid" }, $cafeteriaId, $recogerA, $items, $pagoAlRecoger, $grupo]
   )
 }
 
@@ -389,16 +410,25 @@ query MiCafeteria @auth(level: USER) {
 query PanelPedidos($desde: Timestamp!, $hasta: Timestamp!) @auth(level: USER) {
   pedidos(
     where: {
-      cafeteria: {
-        usuarios_on_cafeteria: {
-          exist: {
-            rol: { rolPermisos_on_rol: { exist: { permiso: { codigoAccion: { eq: "pedidos.atender" } } } } }
-            autenticacion_on_usuario: { firebaseAuthUid: { eq_expr: "auth.uid" } }
+      _and: [
+        {
+          cafeteria: {
+            usuarios_on_cafeteria: {
+              exist: {
+                rol: { rolPermisos_on_rol: { exist: { permiso: { codigoAccion: { eq: "pedidos.atender" } } } } }
+                autenticacion_on_usuario: { firebaseAuthUid: { eq_expr: "auth.uid" } }
+              }
+            }
           }
         }
-      }
-      estado: { in: ["pendiente", "preparando", "listo"] }
-      recogerA: { ge: $desde, lt: $hasta }
+        { estado: { in: ["pendiente", "preparando", "listo"] } }
+        {
+          _or: [
+            { recogerA: { ge: $desde, lt: $hasta } }
+            { fechaCreacion: { ge: $desde, lt: $hasta } }
+          ]
+        }
+      ]
     }
     orderBy: [{ recogerA: ASC }, { folio: ASC }]
   ) {
@@ -411,6 +441,7 @@ query PanelPedidos($desde: Timestamp!, $hasta: Timestamp!) @auth(level: USER) {
     intentosEntrega
     fechaCreacion
     esCredito
+    tiempoPreparacionMinutos
     usuario {
       nombre
     }
@@ -493,7 +524,10 @@ query MiConfianza @auth(level: USER) {
                           CASE WHEN n.es_credito THEN n.pagado_en ELSE n.recoger_a END) / 86400))::int
                  END)
           FROM pedido n
-          WHERE n.usuario_id = yo.id AND n.estado = 'no_recogido'), 0))::int AS "puntos",
+          WHERE n.usuario_id = yo.id
+            AND (n.estado = 'no_recogido' OR
+                 (n.es_credito AND n.pagado_en IS NULL AND n.estado <> 'cancelado'))
+      ), 0))::int AS "puntos",
       coalesce((SELECT sum(c.monto_total) FROM pedido c
         WHERE c.usuario_id = yo.id AND c.es_credito AND c.pagado_en IS NULL
           AND c.estado <> 'cancelado'), 0)::float AS "adeudo",

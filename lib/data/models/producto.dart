@@ -16,6 +16,7 @@ class Producto {
   final DateTime? ofertaHasta;
   final bool esEspecialidad;
   final bool preparacionInmediata;
+  final int preparacionMinutos;
 
   /// Si se descuentan existencias al pedirlo.
   final bool controlarStock;
@@ -40,6 +41,7 @@ class Producto {
     this.ofertaHasta,
     this.esEspecialidad = false,
     this.preparacionInmediata = false,
+    this.preparacionMinutos = 10,
     this.controlarStock = false,
     this.existencias = 0,
   });
@@ -72,6 +74,8 @@ class Producto {
 
   bool destacadoEn(DateTime ahora) => ofertaVigente(ahora) || esEspecialidad;
 
+  int get minutosPreparacion => preparacionInmediata ? 0 : preparacionMinutos;
+
   /// Sección del menú: la estación si la hay, si no la categoría.
   String get seccion => estacion.isNotEmpty ? estacion : categoria;
 
@@ -82,6 +86,8 @@ class Producto {
         precio: ((map['precio'] ?? 0) as num).toDouble(),
         categoria: (map['categoria'] ?? 'General') as String,
         disponible: (map['disponible'] ?? true) as bool,
+        preparacionInmediata: (map['preparacionInmediata'] ?? false) as bool,
+        preparacionMinutos: ((map['preparacionMinutos'] ?? 10) as num).toInt(),
         cafeteriaId:
             (map['cafeteriaId'] ?? AppConfig.cafeteriaPorDefecto) as String,
         estacionId: (map['estacionId'] ?? '') as String,
@@ -95,6 +101,8 @@ class Producto {
         'precio': precio,
         'categoria': categoria,
         'disponible': disponible,
+        'preparacionInmediata': preparacionInmediata,
+        'preparacionMinutos': preparacionMinutos,
         'cafeteriaId': cafeteriaId,
         'estacionId': estacionId,
         'estacion': estacion,

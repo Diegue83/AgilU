@@ -42,9 +42,14 @@ class AvisoAbierto {
   DestinoAviso get destino => switch (evento) {
         'pago_validado' ||
         'pago_rechazado' ||
+        'hora_recogida_actualizada' ||
         'pedido_listo' when pedidoId != null =>
           DestinoAviso.ticket,
-        'comprobante' || 'pedido_nuevo' || 'solicitud' => DestinoAviso.panel,
+        'comprobante' ||
+        'pedido_nuevo' ||
+        'recordatorio_preparacion' ||
+        'solicitud' =>
+          DestinoAviso.panel,
         _ => DestinoAviso.ninguno,
       };
 }
@@ -94,7 +99,8 @@ class FcmAvisosRepository implements AvisosRepository {
   @override
   Stream<String> get enPrimerPlano => pushDisponible
       ? FirebaseMessaging.onMessage.map((m) {
-          if (m.data['evento'] == 'pedido_nuevo') {
+          if (m.data['evento'] == 'pedido_nuevo' ||
+              m.data['evento'] == 'recordatorio_preparacion') {
             unawaited(SystemSound.play(SystemSoundType.alert));
           }
           return m.notification?.body ?? '';

@@ -54,6 +54,7 @@ class _FormularioState extends State<_Formulario> {
   bool _inmediato = false;
   bool _controlarStock = false;
   final _existencias = TextEditingController(text: '0');
+  final _preparacionMinutos = TextEditingController(text: '10');
 
   @override
   void initState() {
@@ -66,6 +67,8 @@ class _FormularioState extends State<_Formulario> {
       _estacionId = p.estacionId;
       _disponible = p.disponible;
       _inmediato = p.preparacionInmediata;
+      _preparacionMinutos.text =
+          p.preparacionInmediata ? '10' : '${p.preparacionMinutos}';
       _controlarStock = p.controlarStock;
       _existencias.text = '${p.existencias}';
     } else {
@@ -80,6 +83,7 @@ class _FormularioState extends State<_Formulario> {
     _descripcion.dispose();
     _precio.dispose();
     _existencias.dispose();
+    _preparacionMinutos.dispose();
     super.dispose();
   }
 
@@ -91,6 +95,7 @@ class _FormularioState extends State<_Formulario> {
       estacionId: _estacionId,
       disponible: _disponible,
       preparacionInmediata: _inmediato,
+      preparacionMinutos: _preparacionMinutos.text,
       controlarStock: _controlarStock,
       existencias: _existencias.text,
     );
@@ -232,8 +237,22 @@ class _FormularioState extends State<_Formulario> {
             subtitle: const Text(
                 'Se entrega al momento, como bebidas frías preempaquetadas.'),
             value: _inmediato,
-            onChanged: (v) => setState(() => _inmediato = v),
+            onChanged: (v) => setState(() {
+              _inmediato = v;
+              if (!v && _preparacionMinutos.text.trim() == '0') {
+                _preparacionMinutos.text = '10';
+              }
+            }),
           ),
+          if (!_inmediato)
+            TextField(
+              controller: _preparacionMinutos,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                labelText: 'Preparación estimada (minutos)',
+                errorText: vm.errores.preparacion,
+              ),
+            ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Controlar existencias'),

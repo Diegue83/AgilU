@@ -87,6 +87,7 @@ void main() {
 
       final c = await repo.confianza();
       expect(c.adeudo, 50);
+      expect(c.puntos, 80);
       expect(c.puedePagarAlRecoger, isFalse);
 
       // El siguiente carrito ya no ofrece pagar al recoger.
@@ -94,6 +95,22 @@ void main() {
       await otro.cargarConfianza(repo);
       otro.elegirPagoAlRecoger(true);
       expect(otro.pagoAlRecoger, isFalse);
+    });
+
+    test('un adeudo no se penaliza dos veces al quedar como no recogido',
+        () async {
+      final repo = MockPedidoRepository()..sinRecoger = 1;
+      repo.tickets['p1'] = TicketPedido(
+        id: 'p1',
+        folio: 'AGU-00001',
+        referencia: 'AGU-00001',
+        estado: EstadoPedido.noRecogido,
+        recogerA: ahora,
+        total: 50,
+        cafeteria: 'Central',
+        alRecoger: true,
+      );
+      expect((await repo.confianza()).puntos, 80);
     });
 
     test('con menos de 100 no se puede elegir', () async {

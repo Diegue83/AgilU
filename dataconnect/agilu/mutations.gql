@@ -60,7 +60,10 @@ mutation CrearPedido(
         FROM jsonb_array_elements($6::jsonb) AS e
       ),
       lineas AS (
-        SELECT i.producto_id, i.cantidad, p.preparacion_inmediata, p.puesto_id,
+        SELECT i.producto_id, i.cantidad, p.preparacion_inmediata,
+               CASE WHEN p.preparacion_inmediata THEN 0
+                    ELSE p.tiempo_preparacion_minutos END AS tiempo_preparacion_minutos,
+               p.puesto_id,
                CASE WHEN p.precio_oferta IS NOT NULL AND p.oferta_hasta > now()
                     THEN p.precio_oferta ELSE p.precio END AS precio
         FROM pedidos_items i
@@ -90,7 +93,11 @@ mutation CrearPedido(
                           CASE WHEN n.es_credito THEN n.pagado_en ELSE n.recoger_a END) / 86400))::int
                  END)
           FROM pedido n
-          WHERE n.usuario_id = cliente.usuario_id AND n.estado = 'no_recogido'), 0))::int = 100
+          WHERE n.usuario_id = cliente.usuario_id
+            AND (n.estado = 'no_recogido' OR
+                 (n.es_credito AND n.pagado_en IS NULL AND n.estado <> 'cancelado'))
+            AND ($8::uuid IS NULL OR n.grupo_compra IS DISTINCT FROM $8::uuid)
+        ), 0))::int = 100
                 AND (SELECT count(*) FROM pedido c
           WHERE c.usuario_id = cliente.usuario_id AND c.es_credito AND c.pagado_en IS NULL
             AND c.estado <> 'cancelado'
@@ -111,7 +118,11 @@ mutation CrearPedido(
               AND $4::timestamptz >= now() + make_interval(mins =>
                     CASE WHEN f.permitir_inmediatos
                               AND NOT EXISTS (SELECT 1 FROM lineas WHERE NOT preparacion_inmediata)
-                         THEN 0 ELSE greatest(f.anticipacion_minutos - 5, 0) END)
+                         THEN 0
+                         ELSE greatest(f.anticipacion_minutos,
+                           coalesce((SELECT sum(tiempo_preparacion_minutos * cantidad)
+                                     FROM lineas), 0))
+                    END)
               AND $4::timestamptz > now()
               /* La capacidad cuenta compras: los pedidos de un mismo carrito son una. */
               AND (SELECT count(DISTINCT coalesce(o.grupo_compra, o.id)) FROM pedido o
@@ -128,12 +139,16 @@ mutation CrearPedido(
       ),
       nuevo AS (
         INSERT INTO pedido (id, folio, monto_total, estado, fecha_creacion,
-                            recoger_a, notas, es_credito, usuario_id, cafeteria_id,
+                              recoger_a, tiempo_preparacion_minutos, notas, es_credito,
+                              usuario_id, cafeteria_id,
                             referencia_pago, codigo_entrega, puesto_id, grupo_compra)
-        SELECT $2::uuid, folio.valor, (SELECT sum(precio * cantidad) FROM lineas),
+          SELECT $2::uuid, folio.valor, (SELECT sum(precio * cantidad) FROM lineas),
                /* Pagar al recoger entra directo a cocina con su código de entrega. */
                CASE WHEN coalesce($7::boolean, false) THEN 'pendiente' ELSE 'por_pagar' END,
-               now(), $4::timestamptz, nullif(trim($5::text), ''),
+               now(), $4::timestamptz,
+               coalesce((SELECT sum(tiempo_preparacion_minutos * cantidad)
+                         FROM lineas), 0),
+               nullif(trim($5::text), ''),
                coalesce($7::boolean, false), cliente.usuario_id, $3::uuid,
                'AGU-' || lpad(folio.valor::text, 5, '0'),
                CASE WHEN coalesce($7::boolean, false)
@@ -360,6 +375,7 @@ mutation CrearMiProducto(
   $puestoId: UUID!
   $disponible: Boolean!
   $preparacionInmediata: Boolean
+  $tiempoPreparacionMinutos: Int!
   $controlarStock: Boolean
   $cantidadEnStock: Int
 ) @auth(expr: "auth != null && (!has(vars.cantidadEnStock) || vars.cantidadEnStock == null || (vars.cantidadEnStock >= 0 && vars.cantidadEnStock <= 9999))")
@@ -368,7 +384,8 @@ mutation CrearMiProducto(
     puesto(id: $puestoId)
       @check(expr: "this != null", message: "Elige una estación")
       @check(expr: "vars.nombre.trim().size() > 0", message: "El nombre es obligatorio")
-      @check(expr: "vars.precio > 0.0", message: "El precio debe ser mayor a 0") {
+      @check(expr: "vars.precio > 0.0", message: "El precio debe ser mayor a 0")
+      @check(expr: "vars.tiempoPreparacionMinutos >= 0 && (vars.preparacionInmediata == true || vars.tiempoPreparacionMinutos > 0)", message: "El tiempo de preparación debe ser mayor a 0") {
       id
     }
     mias: puestos(
@@ -409,6 +426,7 @@ mutation CrearMiProducto(
       descripcion: $descripcion
       precio: $precio
       preparacionInmediata: $preparacionInmediata
+      tiempoPreparacionMinutos: $tiempoPreparacionMinutos
       controlarStock: $controlarStock
       cantidadEnStock: $cantidadEnStock
       disponible: $disponible
@@ -427,6 +445,7 @@ mutation EditarMiProducto(
   $puestoId: UUID!
   $disponible: Boolean!
   $preparacionInmediata: Boolean
+  $tiempoPreparacionMinutos: Int!
   $controlarStock: Boolean
   $cantidadEnStock: Int
 ) @auth(expr: "auth != null && (!has(vars.cantidadEnStock) || vars.cantidadEnStock == null || (vars.cantidadEnStock >= 0 && vars.cantidadEnStock <= 9999))")
@@ -435,7 +454,8 @@ mutation EditarMiProducto(
     producto(id: $id)
       @check(expr: "this != null", message: "El producto no existe")
       @check(expr: "vars.nombre.trim().size() > 0", message: "El nombre es obligatorio")
-      @check(expr: "vars.precio > 0.0", message: "El precio debe ser mayor a 0") {
+      @check(expr: "vars.precio > 0.0", message: "El precio debe ser mayor a 0")
+      @check(expr: "vars.tiempoPreparacionMinutos >= 0 && (vars.preparacionInmediata == true || vars.tiempoPreparacionMinutos > 0)", message: "El tiempo de preparación debe ser mayor a 0") {
       id
     }
     propios: productos(
@@ -509,6 +529,7 @@ mutation EditarMiProducto(
       descripcion: $descripcion
       precio: $precio
       preparacionInmediata: $preparacionInmediata
+      tiempoPreparacionMinutos: $tiempoPreparacionMinutos
       controlarStock: $controlarStock
       cantidadEnStock: $cantidadEnStock
       disponible: $disponible
@@ -687,7 +708,16 @@ mutation AvanzarPedido($id: UUID!, $estado: String!)
   @auth(expr: "vars.estado in ['preparando', 'listo']") {
   _execute(
     sql: """
-    UPDATE pedido SET estado = $3
+    UPDATE pedido
+    SET estado = $3,
+        recoger_a = CASE WHEN $3 = 'preparando'
+                         THEN greatest(recoger_a, now() +
+                              make_interval(mins => tiempo_preparacion_minutos))
+                         ELSE recoger_a END,
+        recogida_ajustada = CASE WHEN $3 = 'preparando'
+                                 THEN recoger_a < now() +
+                                      make_interval(mins => tiempo_preparacion_minutos)
+                                 ELSE recogida_ajustada END
     WHERE id = $2::uuid
       AND estado = CASE $3 WHEN 'preparando' THEN 'pendiente' WHEN 'listo' THEN 'preparando' END
       AND cafeteria_id IN (

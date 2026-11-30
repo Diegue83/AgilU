@@ -29,10 +29,11 @@ class PanelPedidosPedidos {
   final int intentosEntrega;
   final Timestamp fechaCreacion;
   final bool esCredito;
+  final int tiempoPreparacionMinutos;
   final PanelPedidosPedidosUsuario usuario;
   final List<PanelPedidosPedidosDetallePedidosOnPedido> detallePedidos_on_pedido;
   PanelPedidosPedidos.fromJson(dynamic json):
-  
+
   id = nativeFromJson<String>(json['id']),
   folio = nativeFromJson<int>(json['folio']),
   estado = nativeFromJson<String>(json['estado']),
@@ -42,6 +43,7 @@ class PanelPedidosPedidos {
   intentosEntrega = nativeFromJson<int>(json['intentosEntrega']),
   fechaCreacion = Timestamp.fromJson(json['fechaCreacion']),
   esCredito = nativeFromJson<bool>(json['esCredito']),
+  tiempoPreparacionMinutos = nativeFromJson<int>(json['tiempoPreparacionMinutos']),
   usuario = PanelPedidosPedidosUsuario.fromJson(json['usuario']),
   detallePedidos_on_pedido = (json['detallePedidos_on_pedido'] as List<dynamic>)
         .map((e) => PanelPedidosPedidosDetallePedidosOnPedido.fromJson(e))
@@ -56,22 +58,23 @@ class PanelPedidosPedidos {
     }
 
     final PanelPedidosPedidos otherTyped = other as PanelPedidosPedidos;
-    return id == otherTyped.id && 
-    folio == otherTyped.folio && 
-    estado == otherTyped.estado && 
-    recogerA == otherTyped.recogerA && 
-    notas == otherTyped.notas && 
-    montoTotal == otherTyped.montoTotal && 
-    intentosEntrega == otherTyped.intentosEntrega && 
-    fechaCreacion == otherTyped.fechaCreacion && 
-    esCredito == otherTyped.esCredito && 
-    usuario == otherTyped.usuario && 
+    return id == otherTyped.id &&
+    folio == otherTyped.folio &&
+    estado == otherTyped.estado &&
+    recogerA == otherTyped.recogerA &&
+    notas == otherTyped.notas &&
+    montoTotal == otherTyped.montoTotal &&
+    intentosEntrega == otherTyped.intentosEntrega &&
+    fechaCreacion == otherTyped.fechaCreacion &&
+    esCredito == otherTyped.esCredito &&
+    tiempoPreparacionMinutos == otherTyped.tiempoPreparacionMinutos &&
+    usuario == otherTyped.usuario &&
     detallePedidos_on_pedido == otherTyped.detallePedidos_on_pedido;
-    
+
   }
   @override
-  int get hashCode => Object.hashAll([id.hashCode, folio.hashCode, estado.hashCode, recogerA.hashCode, notas.hashCode, montoTotal.hashCode, intentosEntrega.hashCode, fechaCreacion.hashCode, esCredito.hashCode, usuario.hashCode, detallePedidos_on_pedido.hashCode]);
-  
+  int get hashCode => Object.hashAll([id.hashCode, folio.hashCode, estado.hashCode, recogerA.hashCode, notas.hashCode, montoTotal.hashCode, intentosEntrega.hashCode, fechaCreacion.hashCode, esCredito.hashCode, tiempoPreparacionMinutos.hashCode, usuario.hashCode, detallePedidos_on_pedido.hashCode]);
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -86,6 +89,7 @@ class PanelPedidosPedidos {
     json['intentosEntrega'] = nativeToJson<int>(intentosEntrega);
     json['fechaCreacion'] = fechaCreacion.toJson();
     json['esCredito'] = nativeToJson<bool>(esCredito);
+    json['tiempoPreparacionMinutos'] = nativeToJson<int>(tiempoPreparacionMinutos);
     json['usuario'] = usuario.toJson();
     json['detallePedidos_on_pedido'] = detallePedidos_on_pedido.map((e) => e.toJson()).toList();
     return json;
@@ -101,6 +105,7 @@ class PanelPedidosPedidos {
     required this.intentosEntrega,
     required this.fechaCreacion,
     required this.esCredito,
+    required this.tiempoPreparacionMinutos,
     required this.usuario,
     required this.detallePedidos_on_pedido,
   });
@@ -110,7 +115,7 @@ class PanelPedidosPedidos {
 class PanelPedidosPedidosUsuario {
   final String nombre;
   PanelPedidosPedidosUsuario.fromJson(dynamic json):
-  
+
   nombre = nativeFromJson<String>(json['nombre']);
   @override
   bool operator ==(Object other) {
@@ -123,11 +128,11 @@ class PanelPedidosPedidosUsuario {
 
     final PanelPedidosPedidosUsuario otherTyped = other as PanelPedidosPedidosUsuario;
     return nombre == otherTyped.nombre;
-    
+
   }
   @override
   int get hashCode => nombre.hashCode;
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -145,7 +150,7 @@ class PanelPedidosPedidosDetallePedidosOnPedido {
   final int cantidad;
   final PanelPedidosPedidosDetallePedidosOnPedidoProducto producto;
   PanelPedidosPedidosDetallePedidosOnPedido.fromJson(dynamic json):
-  
+
   cantidad = nativeFromJson<int>(json['cantidad']),
   producto = PanelPedidosPedidosDetallePedidosOnPedidoProducto.fromJson(json['producto']);
   @override
@@ -158,13 +163,13 @@ class PanelPedidosPedidosDetallePedidosOnPedido {
     }
 
     final PanelPedidosPedidosDetallePedidosOnPedido otherTyped = other as PanelPedidosPedidosDetallePedidosOnPedido;
-    return cantidad == otherTyped.cantidad && 
+    return cantidad == otherTyped.cantidad &&
     producto == otherTyped.producto;
-    
+
   }
   @override
   int get hashCode => Object.hashAll([cantidad.hashCode, producto.hashCode]);
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -183,7 +188,7 @@ class PanelPedidosPedidosDetallePedidosOnPedido {
 class PanelPedidosPedidosDetallePedidosOnPedidoProducto {
   final String nombre;
   PanelPedidosPedidosDetallePedidosOnPedidoProducto.fromJson(dynamic json):
-  
+
   nombre = nativeFromJson<String>(json['nombre']);
   @override
   bool operator ==(Object other) {
@@ -196,11 +201,11 @@ class PanelPedidosPedidosDetallePedidosOnPedidoProducto {
 
     final PanelPedidosPedidosDetallePedidosOnPedidoProducto otherTyped = other as PanelPedidosPedidosDetallePedidosOnPedidoProducto;
     return nombre == otherTyped.nombre;
-    
+
   }
   @override
   int get hashCode => nombre.hashCode;
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -217,7 +222,7 @@ class PanelPedidosPedidosDetallePedidosOnPedidoProducto {
 class PanelPedidosData {
   final List<PanelPedidosPedidos> pedidos;
   PanelPedidosData.fromJson(dynamic json):
-  
+
   pedidos = (json['pedidos'] as List<dynamic>)
         .map((e) => PanelPedidosPedidos.fromJson(e))
         .toList();
@@ -232,11 +237,11 @@ class PanelPedidosData {
 
     final PanelPedidosData otherTyped = other as PanelPedidosData;
     return pedidos == otherTyped.pedidos;
-    
+
   }
   @override
   int get hashCode => pedidos.hashCode;
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -255,7 +260,7 @@ class PanelPedidosVariables {
   final Timestamp hasta;
   @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
   PanelPedidosVariables.fromJson(Map<String, dynamic> json):
-  
+
   desde = Timestamp.fromJson(json['desde']),
   hasta = Timestamp.fromJson(json['hasta']);
   @override
@@ -268,13 +273,13 @@ class PanelPedidosVariables {
     }
 
     final PanelPedidosVariables otherTyped = other as PanelPedidosVariables;
-    return desde == otherTyped.desde && 
+    return desde == otherTyped.desde &&
     hasta == otherTyped.hasta;
-    
+
   }
   @override
   int get hashCode => Object.hashAll([desde.hashCode, hasta.hashCode]);
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};

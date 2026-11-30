@@ -9,7 +9,8 @@ const { cancelarSiQuedoAgotado } = require('./cancelaciones');
 const { subirFoto, ErrorDeFoto } = require('./fotos');
 const { subirComprobante } = require('./comprobantes');
 const { cerrarDia } = require('./cierre');
-const { avisarPedidoListo } = require('./avisos');
+const { avisarPedidoListo, avisarCambioRecogida } = require('./avisos');
+const { avisarPreparacionPendiente } = require('./recordatorios');
 const { getMessaging } = require('firebase-admin/messaging');
 const { onSchedule } = require('firebase-functions/scheduler');
 
@@ -101,11 +102,38 @@ exports.cerrarDia = onSchedule(
   },
 );
 
+// Avisa una vez cuando llega la hora de iniciar la preparación estimada.
+exports.recordatorioPreparacion = onSchedule(
+  {
+    schedule: 'every 1 minutes',
+    timeZone: 'America/Mexico_City',
+    region: SERVICIO.location,
+  },
+  async () => {
+    const enviados = await avisarPreparacionPendiente(
+      getDataConnect(SERVICIO),
+      getMessaging(),
+    );
+    logger.info('Recordatorios de preparación', { enviados });
+  },
+);
+
 // HU-05: aviso push "pedido listo". Escucha AvanzarPedido; las mutaciones que
 // ejecuta (notificacion_insert, dispositivoToken_deleteMany) no lo disparan.
 exports.avisarPedidoListo = onMutationExecuted(
   { ...DISPARADOR, operation: 'AvanzarPedido' },
   async (event) => {
+    if (event.data.payload.variables?.estado === 'preparando') {
+      const enviados = await avisarCambioRecogida(event, {
+        dataConnect: getDataConnect(SERVICIO),
+        messaging: getMessaging(),
+      });
+      logger.info('Aviso de cambio de hora de recogida', {
+        pedidoId: event.data.payload.variables?.id,
+        enviados,
+      });
+      return;
+    }
     const enviados = await avisarPedidoListo(event, {
       dataConnect: getDataConnect(SERVICIO),
       messaging: getMessaging(),

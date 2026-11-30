@@ -33,11 +33,13 @@ class MiPedidoPedidos {
   final String? codigoEntrega;
   final Timestamp? entregadoEn;
   final String? grupoCompra;
+  final int tiempoPreparacionMinutos;
+  final bool recogidaAjustada;
   final MiPedidoPedidosPuesto? puesto;
   final MiPedidoPedidosCafeteria cafeteria;
   final List<MiPedidoPedidosDetallePedidosOnPedido> detallePedidos_on_pedido;
   MiPedidoPedidos.fromJson(dynamic json):
-  
+
   id = nativeFromJson<String>(json['id']),
   folio = nativeFromJson<int>(json['folio']),
   montoTotal = nativeFromJson<double>(json['montoTotal']),
@@ -52,6 +54,8 @@ class MiPedidoPedidos {
   codigoEntrega = json['codigoEntrega'] == null ? null : nativeFromJson<String>(json['codigoEntrega']),
   entregadoEn = json['entregadoEn'] == null ? null : Timestamp.fromJson(json['entregadoEn']),
   grupoCompra = json['grupoCompra'] == null ? null : nativeFromJson<String>(json['grupoCompra']),
+  tiempoPreparacionMinutos = nativeFromJson<int>(json['tiempoPreparacionMinutos']),
+  recogidaAjustada = nativeFromJson<bool>(json['recogidaAjustada']),
   puesto = json['puesto'] == null ? null : MiPedidoPedidosPuesto.fromJson(json['puesto']),
   cafeteria = MiPedidoPedidosCafeteria.fromJson(json['cafeteria']),
   detallePedidos_on_pedido = (json['detallePedidos_on_pedido'] as List<dynamic>)
@@ -67,28 +71,30 @@ class MiPedidoPedidos {
     }
 
     final MiPedidoPedidos otherTyped = other as MiPedidoPedidos;
-    return id == otherTyped.id && 
-    folio == otherTyped.folio && 
-    montoTotal == otherTyped.montoTotal && 
-    estado == otherTyped.estado && 
-    recogerA == otherTyped.recogerA && 
-    notas == otherTyped.notas && 
-    referenciaPago == otherTyped.referenciaPago && 
-    comprobanteUrl == otherTyped.comprobanteUrl && 
-    motivoRechazoPago == otherTyped.motivoRechazoPago && 
-    pagadoEn == otherTyped.pagadoEn && 
-    esCredito == otherTyped.esCredito && 
-    codigoEntrega == otherTyped.codigoEntrega && 
-    entregadoEn == otherTyped.entregadoEn && 
-    grupoCompra == otherTyped.grupoCompra && 
-    puesto == otherTyped.puesto && 
-    cafeteria == otherTyped.cafeteria && 
+    return id == otherTyped.id &&
+    folio == otherTyped.folio &&
+    montoTotal == otherTyped.montoTotal &&
+    estado == otherTyped.estado &&
+    recogerA == otherTyped.recogerA &&
+    notas == otherTyped.notas &&
+    referenciaPago == otherTyped.referenciaPago &&
+    comprobanteUrl == otherTyped.comprobanteUrl &&
+    motivoRechazoPago == otherTyped.motivoRechazoPago &&
+    pagadoEn == otherTyped.pagadoEn &&
+    esCredito == otherTyped.esCredito &&
+    codigoEntrega == otherTyped.codigoEntrega &&
+    entregadoEn == otherTyped.entregadoEn &&
+    grupoCompra == otherTyped.grupoCompra &&
+    tiempoPreparacionMinutos == otherTyped.tiempoPreparacionMinutos &&
+    recogidaAjustada == otherTyped.recogidaAjustada &&
+    puesto == otherTyped.puesto &&
+    cafeteria == otherTyped.cafeteria &&
     detallePedidos_on_pedido == otherTyped.detallePedidos_on_pedido;
-    
+
   }
   @override
-  int get hashCode => Object.hashAll([id.hashCode, folio.hashCode, montoTotal.hashCode, estado.hashCode, recogerA.hashCode, notas.hashCode, referenciaPago.hashCode, comprobanteUrl.hashCode, motivoRechazoPago.hashCode, pagadoEn.hashCode, esCredito.hashCode, codigoEntrega.hashCode, entregadoEn.hashCode, grupoCompra.hashCode, puesto.hashCode, cafeteria.hashCode, detallePedidos_on_pedido.hashCode]);
-  
+  int get hashCode => Object.hashAll([id.hashCode, folio.hashCode, montoTotal.hashCode, estado.hashCode, recogerA.hashCode, notas.hashCode, referenciaPago.hashCode, comprobanteUrl.hashCode, motivoRechazoPago.hashCode, pagadoEn.hashCode, esCredito.hashCode, codigoEntrega.hashCode, entregadoEn.hashCode, grupoCompra.hashCode, tiempoPreparacionMinutos.hashCode, recogidaAjustada.hashCode, puesto.hashCode, cafeteria.hashCode, detallePedidos_on_pedido.hashCode]);
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -122,6 +128,8 @@ class MiPedidoPedidos {
     if (grupoCompra != null) {
       json['grupoCompra'] = nativeToJson<String?>(grupoCompra);
     }
+    json['tiempoPreparacionMinutos'] = nativeToJson<int>(tiempoPreparacionMinutos);
+    json['recogidaAjustada'] = nativeToJson<bool>(recogidaAjustada);
     if (puesto != null) {
       json['puesto'] = puesto!.toJson();
     }
@@ -145,6 +153,8 @@ class MiPedidoPedidos {
     this.codigoEntrega,
     this.entregadoEn,
     this.grupoCompra,
+    required this.tiempoPreparacionMinutos,
+    required this.recogidaAjustada,
     this.puesto,
     required this.cafeteria,
     required this.detallePedidos_on_pedido,
@@ -158,7 +168,7 @@ class MiPedidoPedidosPuesto {
   final String? clabe;
   final String? titular;
   MiPedidoPedidosPuesto.fromJson(dynamic json):
-  
+
   nombre = nativeFromJson<String>(json['nombre']),
   banco = json['banco'] == null ? null : nativeFromJson<String>(json['banco']),
   clabe = json['clabe'] == null ? null : nativeFromJson<String>(json['clabe']),
@@ -173,15 +183,15 @@ class MiPedidoPedidosPuesto {
     }
 
     final MiPedidoPedidosPuesto otherTyped = other as MiPedidoPedidosPuesto;
-    return nombre == otherTyped.nombre && 
-    banco == otherTyped.banco && 
-    clabe == otherTyped.clabe && 
+    return nombre == otherTyped.nombre &&
+    banco == otherTyped.banco &&
+    clabe == otherTyped.clabe &&
     titular == otherTyped.titular;
-    
+
   }
   @override
   int get hashCode => Object.hashAll([nombre.hashCode, banco.hashCode, clabe.hashCode, titular.hashCode]);
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -214,7 +224,7 @@ class MiPedidoPedidosCafeteria {
   final String? clabe;
   final String? titular;
   MiPedidoPedidosCafeteria.fromJson(dynamic json):
-  
+
   nombre = nativeFromJson<String>(json['nombre']),
   ubicacion = json['ubicacion'] == null ? null : nativeFromJson<String>(json['ubicacion']),
   banco = json['banco'] == null ? null : nativeFromJson<String>(json['banco']),
@@ -230,16 +240,16 @@ class MiPedidoPedidosCafeteria {
     }
 
     final MiPedidoPedidosCafeteria otherTyped = other as MiPedidoPedidosCafeteria;
-    return nombre == otherTyped.nombre && 
-    ubicacion == otherTyped.ubicacion && 
-    banco == otherTyped.banco && 
-    clabe == otherTyped.clabe && 
+    return nombre == otherTyped.nombre &&
+    ubicacion == otherTyped.ubicacion &&
+    banco == otherTyped.banco &&
+    clabe == otherTyped.clabe &&
     titular == otherTyped.titular;
-    
+
   }
   @override
   int get hashCode => Object.hashAll([nombre.hashCode, ubicacion.hashCode, banco.hashCode, clabe.hashCode, titular.hashCode]);
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -274,7 +284,7 @@ class MiPedidoPedidosDetallePedidosOnPedido {
   final double precioEnElMomento;
   final MiPedidoPedidosDetallePedidosOnPedidoProducto producto;
   MiPedidoPedidosDetallePedidosOnPedido.fromJson(dynamic json):
-  
+
   cantidad = nativeFromJson<int>(json['cantidad']),
   precioEnElMomento = nativeFromJson<double>(json['precioEnElMomento']),
   producto = MiPedidoPedidosDetallePedidosOnPedidoProducto.fromJson(json['producto']);
@@ -288,14 +298,14 @@ class MiPedidoPedidosDetallePedidosOnPedido {
     }
 
     final MiPedidoPedidosDetallePedidosOnPedido otherTyped = other as MiPedidoPedidosDetallePedidosOnPedido;
-    return cantidad == otherTyped.cantidad && 
-    precioEnElMomento == otherTyped.precioEnElMomento && 
+    return cantidad == otherTyped.cantidad &&
+    precioEnElMomento == otherTyped.precioEnElMomento &&
     producto == otherTyped.producto;
-    
+
   }
   @override
   int get hashCode => Object.hashAll([cantidad.hashCode, precioEnElMomento.hashCode, producto.hashCode]);
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -316,7 +326,7 @@ class MiPedidoPedidosDetallePedidosOnPedido {
 class MiPedidoPedidosDetallePedidosOnPedidoProducto {
   final String nombre;
   MiPedidoPedidosDetallePedidosOnPedidoProducto.fromJson(dynamic json):
-  
+
   nombre = nativeFromJson<String>(json['nombre']);
   @override
   bool operator ==(Object other) {
@@ -329,11 +339,11 @@ class MiPedidoPedidosDetallePedidosOnPedidoProducto {
 
     final MiPedidoPedidosDetallePedidosOnPedidoProducto otherTyped = other as MiPedidoPedidosDetallePedidosOnPedidoProducto;
     return nombre == otherTyped.nombre;
-    
+
   }
   @override
   int get hashCode => nombre.hashCode;
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -350,7 +360,7 @@ class MiPedidoPedidosDetallePedidosOnPedidoProducto {
 class MiPedidoData {
   final List<MiPedidoPedidos> pedidos;
   MiPedidoData.fromJson(dynamic json):
-  
+
   pedidos = (json['pedidos'] as List<dynamic>)
         .map((e) => MiPedidoPedidos.fromJson(e))
         .toList();
@@ -365,11 +375,11 @@ class MiPedidoData {
 
     final MiPedidoData otherTyped = other as MiPedidoData;
     return pedidos == otherTyped.pedidos;
-    
+
   }
   @override
   int get hashCode => pedidos.hashCode;
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -387,7 +397,7 @@ class MiPedidoVariables {
   final String id;
   @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
   MiPedidoVariables.fromJson(Map<String, dynamic> json):
-  
+
   id = nativeFromJson<String>(json['id']);
   @override
   bool operator ==(Object other) {
@@ -400,11 +410,11 @@ class MiPedidoVariables {
 
     final MiPedidoVariables otherTyped = other as MiPedidoVariables;
     return id == otherTyped.id;
-    
+
   }
   @override
   int get hashCode => id.hashCode;
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};

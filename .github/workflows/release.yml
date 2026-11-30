@@ -2,7 +2,7 @@ name: Release
 
 # Al subir una etiqueta vX.Y.Z se compila el APK firmado con la llave de
 # release, se calcula su SHA-256 y se publica el release con los dos archivos.
-# La app instalada lee ese release para ofrecer la actualización.
+# Si la etiqueta ya existe, se actualizan las notas y se reemplazan los assets.
 on:
   push:
     tags: ['v*.*.*']
@@ -20,6 +20,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.41.6'
@@ -61,6 +64,9 @@ jobs:
 
       - run: flutter pub get
       - run: flutter test
+      - run: npm ci --prefix functions
+      - run: node --test functions/avisos.test.js functions/recordatorios.test.js
+      - run: node --experimental-strip-types --test supabase/functions/avisar/reglas.test.ts
 
       - name: Compilar APK
         env:
@@ -99,9 +105,16 @@ jobs:
             echo "ÁgilU $VERSION" > notas.md
             notas=notas.md
           fi
-          gh release create "$GITHUB_REF_NAME" \
-            "AgilU-$VERSION.apk" "AgilU-$VERSION.apk.sha256" \
-            --title "ÁgilU $VERSION" --notes-file "$notas" --verify-tag
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" \
+              --title "ÁgilU $VERSION" --notes-file "$notas"
+            gh release upload "$GITHUB_REF_NAME" \
+              "AgilU-$VERSION.apk" "AgilU-$VERSION.apk.sha256" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" \
+              "AgilU-$VERSION.apk" "AgilU-$VERSION.apk.sha256" \
+              --title "ÁgilU $VERSION" --notes-file "$notas" --verify-tag
+          fi
 
       - name: Borrar la llave del runner
         if: always()

@@ -119,6 +119,9 @@ class _Productos extends StatelessWidget {
                 title: Text(p.nombre),
                 subtitle: Text([
                   p.estacion,
+                  p.preparacionInmediata
+                      ? 'Preparación inmediata'
+                      : 'Preparación: ${p.preparacionMinutos} min',
                   if (p.controlarStock) 'Existencias: ${p.existencias}',
                 ].join(' · ')),
                 trailing: Row(

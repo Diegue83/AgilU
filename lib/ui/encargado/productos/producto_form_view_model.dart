@@ -11,14 +11,20 @@ class ErroresProducto {
   final String? nombre;
   final String? precio;
   final String? estacion;
+  final String? preparacion;
   final String? existencias;
   const ErroresProducto(
-      {this.nombre, this.precio, this.estacion, this.existencias});
+      {this.nombre,
+      this.precio,
+      this.estacion,
+      this.preparacion,
+      this.existencias});
 
   bool get hayErrores =>
       nombre != null ||
       precio != null ||
       estacion != null ||
+      preparacion != null ||
       existencias != null;
 }
 
@@ -92,10 +98,19 @@ class ProductoFormViewModel extends ChangeNotifier {
       double.tryParse(texto.trim().replaceAll(',', '.').replaceAll(r'$', ''));
 
   ErroresProducto validar(String nombre, String precio, String? estacionId,
-      {bool controlarStock = false, String existencias = '0'}) {
+      {bool controlarStock = false,
+      String existencias = '0',
+      String preparacionMinutos = '10',
+      bool preparacionInmediata = false}) {
     final p = leerPrecio(precio);
     final e = int.tryParse(existencias.trim());
+    final minutos = int.tryParse(preparacionMinutos.trim());
     return ErroresProducto(
+      preparacion: preparacionInmediata
+          ? null
+          : minutos == null || minutos < 1
+              ? 'Escribe un tiempo mayor a 0 minutos.'
+              : null,
       existencias: !controlarStock
           ? null
           : e == null || e < 0 || e > 9999
@@ -201,12 +216,16 @@ class ProductoFormViewModel extends ChangeNotifier {
     required String? estacionId,
     required bool disponible,
     bool preparacionInmediata = false,
+    String preparacionMinutos = '10',
     bool controlarStock = false,
     String existencias = '0',
   }) async {
     if (guardando) return false;
     errores = validar(nombre, precio, estacionId,
-        controlarStock: controlarStock, existencias: existencias);
+        controlarStock: controlarStock,
+        existencias: existencias,
+        preparacionMinutos: preparacionMinutos,
+        preparacionInmediata: preparacionInmediata);
     if (errores.hayErrores) {
       notifyListeners();
       return false;
@@ -222,6 +241,8 @@ class ProductoFormViewModel extends ChangeNotifier {
         estacionId: estacionId!,
         disponible: disponible,
         preparacionInmediata: preparacionInmediata,
+        preparacionMinutos:
+            preparacionInmediata ? 0 : int.parse(preparacionMinutos.trim()),
         controlarStock: controlarStock,
         existencias: controlarStock ? int.parse(existencias.trim()) : 0,
       );

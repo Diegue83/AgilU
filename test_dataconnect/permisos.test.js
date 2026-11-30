@@ -402,7 +402,7 @@ describe('crear producto (HU-13)', () => {
   const GUISADOS = 'a0000000000040008000000000000001';
   const nuevo = (cambios = {}) => ({
     nombre: 'Enchiladas', descripcion: 'Rojas', precio: 45,
-    puestoId: GUISADOS, disponible: true, ...cambios,
+    puestoId: GUISADOS, disponible: true, tiempoPreparacionMinutos: 10, ...cambios,
   });
 
   test('el encargado crea un producto y aparece en el menú', async () => {
@@ -436,7 +436,8 @@ describe('editar producto (HU-15)', () => {
   const TIENDITA = 'a0000000000040008000000000000003';
   const cambio = (c = {}) => ({
     id: MOLLETES_ID, nombre: 'Molletes', descripcion: 'Con frijoles',
-    precio: 42, puestoId: 'a0000000000040008000000000000001', disponible: true, ...c,
+    precio: 42, puestoId: 'a0000000000040008000000000000001', disponible: true,
+    tiempoPreparacionMinutos: 10, ...c,
   });
 
   // Molletes regresa a Guisados con su precio: los pedidos de las demás
@@ -582,6 +583,7 @@ describe('eliminar producto (HU-17)', () => {
     const estacion = data.puesto_insert.id;
     await beto.mutation('CrearMiProducto', {
       nombre: 'Elote', precio: 25, puestoId: estacion, disponible: true,
+      tiempoPreparacionMinutos: 10,
     });
     await assert.rejects(beto.mutation('EliminarEstacion', { id: estacion }));
     const lista = await beto.query('MisProductos');
@@ -1849,7 +1851,7 @@ describe('estación del empleado', () => {
   });
 
   test('el empleado da de alta productos solo en su estación', async () => {
-    const datos = { nombre: 'Jugo verde', precio: 30, disponible: true };
+    const datos = { nombre: 'Jugo verde', precio: 30, disponible: true, tiempoPreparacionMinutos: 10 };
     const r = await memo.mutation('CrearMiProducto', { ...datos, puestoId: jugos });
     nuevo = r.data.producto_insert.id;
     await assert.rejects(memo.mutation('CrearMiProducto', { ...datos, puestoId: crepas }));
@@ -2123,7 +2125,7 @@ describe('existencias', () => {
   before(async () => {
     const r = await beto.mutation('CrearMiProducto', {
       nombre: 'Gelatina', precio: 12, puestoId: 'a0000000000040008000000000000001',
-      disponible: true, controlarStock: true, cantidadEnStock: 3,
+      disponible: true, controlarStock: true, cantidadEnStock: 3, tiempoPreparacionMinutos: 10,
     });
     gelatina = r.data.producto_insert.id;
   });
@@ -2160,7 +2162,7 @@ describe('existencias', () => {
   test('sin existencias se explica que se agotó', async () => {
     await beto.mutation('EditarMiProducto', {
       id: gelatina, nombre: 'Gelatina', precio: 12, puestoId: 'a0000000000040008000000000000001',
-      disponible: true, controlarStock: true, cantidadEnStock: 0,
+      disponible: true, controlarStock: true, cantidadEnStock: 0, tiempoPreparacionMinutos: 10,
     });
     const p = pide(1);
     assert.equal((await ana.mutation('CrearPedido', p)).data._execute, 0);
@@ -2178,7 +2180,7 @@ describe('existencias', () => {
     assert.equal((await beto.mutation('CancelarPedido', { id: p.id })).data._execute, 0);
     await assert.rejects(beto.mutation('EditarMiProducto', {
       id: gelatina, nombre: 'Gelatina', precio: 12, puestoId: 'a0000000000040008000000000000001',
-      disponible: true, cantidadEnStock: -1,
+      disponible: true, cantidadEnStock: -1, tiempoPreparacionMinutos: 10,
     }));
   });
 });

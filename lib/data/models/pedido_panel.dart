@@ -48,6 +48,7 @@ class PedidoPanel {
   final int folio;
   final EstadoPedido estado;
   final DateTime recogerA;
+  final int preparacionMinutos;
   final String alumno;
   final String? notas;
   final double total;
@@ -65,6 +66,7 @@ class PedidoPanel {
     required this.folio,
     required this.estado,
     required this.recogerA,
+    this.preparacionMinutos = 0,
     required this.alumno,
     this.notas,
     this.total = 0,
@@ -94,6 +96,7 @@ class PedidoPanel {
         folio: folio,
         estado: e,
         recogerA: recogerA,
+        preparacionMinutos: preparacionMinutos,
         alumno: alumno,
         notas: notas,
         total: total,

@@ -24,6 +24,7 @@ class DatosProducto {
   final String estacionId;
   final bool disponible;
   final bool preparacionInmediata;
+  final int preparacionMinutos;
   final bool controlarStock;
   final int existencias;
 
@@ -34,6 +35,7 @@ class DatosProducto {
     required this.estacionId,
     this.disponible = true,
     this.preparacionInmediata = false,
+    this.preparacionMinutos = 10,
     this.controlarStock = false,
     this.existencias = 0,
   });
@@ -57,6 +59,8 @@ class DataConnectProductoRepository implements ProductoRepository {
         precio: d.precio,
         puestoId: d.estacionId,
         disponible: d.disponible,
+        tiempoPreparacionMinutos:
+            d.preparacionInmediata ? 0 : d.preparacionMinutos,
       )
       .descripcion(d.descripcion.isEmpty ? null : d.descripcion)
       .preparacionInmediata(d.preparacionInmediata)
@@ -72,6 +76,8 @@ class DataConnectProductoRepository implements ProductoRepository {
         precio: d.precio,
         puestoId: d.estacionId,
         disponible: d.disponible,
+        tiempoPreparacionMinutos:
+            d.preparacionInmediata ? 0 : d.preparacionMinutos,
       )
       .descripcion(d.descripcion.isEmpty ? null : d.descripcion)
       .preparacionInmediata(d.preparacionInmediata)
@@ -120,6 +126,7 @@ class DataConnectProductoRepository implements ProductoRepository {
         ofertaHasta: p.ofertaHasta?.toDateTime().toLocal(),
         esEspecialidad: p.esEspecialidad,
         preparacionInmediata: p.preparacionInmediata,
+        preparacionMinutos: p.tiempoPreparacionMinutos,
         controlarStock: p.controlarStock,
         existencias: p.cantidadEnStock,
       );
@@ -204,6 +211,7 @@ class MockProductoRepository implements ProductoRepository {
         categoria: 'General',
         disponible: d.disponible,
         preparacionInmediata: d.preparacionInmediata,
+        preparacionMinutos: d.preparacionInmediata ? 0 : d.preparacionMinutos,
         cafeteriaId: 'c1',
         estacionId: d.estacionId,
       ));
@@ -220,6 +228,7 @@ class MockProductoRepository implements ProductoRepository {
       categoria: actual.categoria,
       disponible: d.disponible,
       preparacionInmediata: d.preparacionInmediata,
+      preparacionMinutos: d.preparacionInmediata ? 0 : d.preparacionMinutos,
       cafeteriaId: actual.cafeteriaId,
       estacionId: d.estacionId,
       estacion: actual.estacionId == d.estacionId ? actual.estacion : '',
@@ -243,6 +252,10 @@ class MockProductoRepository implements ProductoRepository {
       estacion: p.estacion,
       estacionOrden: p.estacionOrden,
       urlImagen: p.urlImagen,
+      preparacionInmediata: p.preparacionInmediata,
+      preparacionMinutos: p.preparacionMinutos,
+      controlarStock: p.controlarStock,
+      existencias: p.existencias,
     );
   }
 
@@ -272,6 +285,10 @@ class MockProductoRepository implements ProductoRepository {
                 estacion: p.estacion,
                 estacionOrden: p.estacionOrden,
                 urlImagen: p.urlImagen,
+                preparacionInmediata: p.preparacionInmediata,
+                preparacionMinutos: p.preparacionMinutos,
+                controlarStock: p.controlarStock,
+                existencias: p.existencias,
                 precioOferta: precioOferta,
                 ofertaHasta: hasta,
                 esEspecialidad: esEspecialidad,
@@ -292,5 +309,9 @@ class MockProductoRepository implements ProductoRepository {
             estacion: p.estacion,
             estacionOrden: p.estacionOrden,
             urlImagen: p.urlImagen,
+            preparacionInmediata: p.preparacionInmediata,
+            preparacionMinutos: p.preparacionMinutos,
+            controlarStock: p.controlarStock,
+            existencias: p.existencias,
           ));
 }

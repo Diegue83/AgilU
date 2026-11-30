@@ -150,6 +150,10 @@ git tag v1.2.0 && git push origin v1.2.0
 El workflow `Release` compila, verifica que no esté firmado con la llave de
 depuración, calcula el SHA-256 y publica el release con `AgilU-1.2.0.apk` y
 `AgilU-1.2.0.apk.sha256`.
+Para reemplazar un release existente, incrementa el número de compilación de
+`pubspec.yaml`, actualiza sus notas y mueve la etiqueta con `git tag -f vX.Y.Z`;
+al subirla con `git push --force origin vX.Y.Z`, el workflow reemplaza los dos
+assets y las notas del release.
 
 ## Estructura
 
@@ -187,6 +191,8 @@ recursos, comunicación segura y manejo de secretos: [`SECURITY.md`](SECURITY.md
 
 ```bash
 flutter test
+node --test functions/avisos.test.js functions/recordatorios.test.js
+node --experimental-strip-types --test supabase/functions/avisar/reglas.test.ts
 cd test_dataconnect && npm install && npm test
 ```
 Detalle de lo que cubren y últimos resultados: [`docs/pruebas.md`](docs/pruebas.md).

@@ -143,6 +143,8 @@ class _Tarjeta extends StatelessWidget {
               if (pedido.transcurrido(DateTime.now()) != null)
                 'pidió ${pedido.transcurrido(DateTime.now())}',
             ].join(' · ')),
+            if (pedido.preparacionMinutos > 0)
+              Text('Preparación estimada: ${pedido.preparacionMinutos} min'),
             if (pedido.alRecoger)
               Text('Cobrar \$${pedido.total.toStringAsFixed(2)} al entregar',
                   style: TextStyle(

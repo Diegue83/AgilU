@@ -63,7 +63,11 @@ class DataConnectPedidoRepository implements PedidoRepository {
 
     final consulta = await _conector.miPedido(id: id).execute();
     final creado = consulta.data.pedidos.single;
-    return PedidoCreado(creado.id, ReglasPedido.formatearFolio(creado.folio));
+    return PedidoCreado(
+      creado.id,
+      ReglasPedido.formatearFolio(creado.folio),
+      preparacionMinutos: creado.tiempoPreparacionMinutos,
+    );
   }
 
   @override
@@ -127,6 +131,8 @@ class DataConnectPedidoRepository implements PedidoRepository {
       referencia: p.referenciaPago ?? folio,
       estado: EstadoPedido.desdeNombre(p.estado),
       recogerA: p.recogerA.toDateTime().toLocal(),
+      preparacionMinutos: p.tiempoPreparacionMinutos,
+      recogidaAjustada: p.recogidaAjustada,
       total: p.montoTotal,
       notas: p.notas,
       cafeteria: p.cafeteria.nombre,
@@ -207,6 +213,7 @@ class DataConnectPedidoRepository implements PedidoRepository {
             items: AnyValue(itemsDe(pedido)),
           )
           .pagoAlRecoger(pedido.pagoAlRecoger)
+          .grupo(pedido.grupo)
           .execute();
       final motivo = motivoDe(d.data);
       if (motivo != null) return motivo;

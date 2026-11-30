@@ -1,17 +1,17 @@
 part of 'agilu.dart';
 
 class MisProductosVariablesBuilder {
-  
+
   final FirebaseDataConnect _dataConnect;
   MisProductosVariablesBuilder(this._dataConnect, );
   Deserializer<MisProductosData> dataDeserializer = (dynamic json)  => MisProductosData.fromJson(jsonDecode(json));
-  
+
   Future<QueryResult<MisProductosData, void>> execute() {
     return ref().execute();
   }
 
   QueryRef<MisProductosData, void> ref() {
-    
+
     return _dataConnect.query("MisProductos", dataDeserializer, emptySerializer, null);
   }
 }
@@ -31,9 +31,10 @@ class MisProductosProductos {
   final Timestamp? ofertaHasta;
   final bool esEspecialidad;
   final bool preparacionInmediata;
+  final int tiempoPreparacionMinutos;
   final MisProductosProductosPuesto puesto;
   MisProductosProductos.fromJson(dynamic json):
-  
+
   id = nativeFromJson<String>(json['id']),
   nombre = nativeFromJson<String>(json['nombre']),
   descripcion = json['descripcion'] == null ? null : nativeFromJson<String>(json['descripcion']),
@@ -47,6 +48,7 @@ class MisProductosProductos {
   ofertaHasta = json['ofertaHasta'] == null ? null : Timestamp.fromJson(json['ofertaHasta']),
   esEspecialidad = nativeFromJson<bool>(json['esEspecialidad']),
   preparacionInmediata = nativeFromJson<bool>(json['preparacionInmediata']),
+  tiempoPreparacionMinutos = nativeFromJson<int>(json['tiempoPreparacionMinutos']),
   puesto = MisProductosProductosPuesto.fromJson(json['puesto']);
   @override
   bool operator ==(Object other) {
@@ -58,25 +60,26 @@ class MisProductosProductos {
     }
 
     final MisProductosProductos otherTyped = other as MisProductosProductos;
-    return id == otherTyped.id && 
-    nombre == otherTyped.nombre && 
-    descripcion == otherTyped.descripcion && 
-    precio == otherTyped.precio && 
-    categoria == otherTyped.categoria && 
-    disponible == otherTyped.disponible && 
-    cantidadEnStock == otherTyped.cantidadEnStock && 
-    controlarStock == otherTyped.controlarStock && 
-    urlDeImagen == otherTyped.urlDeImagen && 
-    precioOferta == otherTyped.precioOferta && 
-    ofertaHasta == otherTyped.ofertaHasta && 
-    esEspecialidad == otherTyped.esEspecialidad && 
-    preparacionInmediata == otherTyped.preparacionInmediata && 
+    return id == otherTyped.id &&
+    nombre == otherTyped.nombre &&
+    descripcion == otherTyped.descripcion &&
+    precio == otherTyped.precio &&
+    categoria == otherTyped.categoria &&
+    disponible == otherTyped.disponible &&
+    cantidadEnStock == otherTyped.cantidadEnStock &&
+    controlarStock == otherTyped.controlarStock &&
+    urlDeImagen == otherTyped.urlDeImagen &&
+    precioOferta == otherTyped.precioOferta &&
+    ofertaHasta == otherTyped.ofertaHasta &&
+    esEspecialidad == otherTyped.esEspecialidad &&
+    preparacionInmediata == otherTyped.preparacionInmediata &&
+    tiempoPreparacionMinutos == otherTyped.tiempoPreparacionMinutos &&
     puesto == otherTyped.puesto;
-    
+
   }
   @override
-  int get hashCode => Object.hashAll([id.hashCode, nombre.hashCode, descripcion.hashCode, precio.hashCode, categoria.hashCode, disponible.hashCode, cantidadEnStock.hashCode, controlarStock.hashCode, urlDeImagen.hashCode, precioOferta.hashCode, ofertaHasta.hashCode, esEspecialidad.hashCode, preparacionInmediata.hashCode, puesto.hashCode]);
-  
+  int get hashCode => Object.hashAll([id.hashCode, nombre.hashCode, descripcion.hashCode, precio.hashCode, categoria.hashCode, disponible.hashCode, cantidadEnStock.hashCode, controlarStock.hashCode, urlDeImagen.hashCode, precioOferta.hashCode, ofertaHasta.hashCode, esEspecialidad.hashCode, preparacionInmediata.hashCode, tiempoPreparacionMinutos.hashCode, puesto.hashCode]);
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -101,6 +104,7 @@ class MisProductosProductos {
     }
     json['esEspecialidad'] = nativeToJson<bool>(esEspecialidad);
     json['preparacionInmediata'] = nativeToJson<bool>(preparacionInmediata);
+    json['tiempoPreparacionMinutos'] = nativeToJson<int>(tiempoPreparacionMinutos);
     json['puesto'] = puesto.toJson();
     return json;
   }
@@ -119,6 +123,7 @@ class MisProductosProductos {
     this.ofertaHasta,
     required this.esEspecialidad,
     required this.preparacionInmediata,
+    required this.tiempoPreparacionMinutos,
     required this.puesto,
   });
 }
@@ -130,7 +135,7 @@ class MisProductosProductosPuesto {
   final int orden;
   final MisProductosProductosPuestoCafeteria cafeteria;
   MisProductosProductosPuesto.fromJson(dynamic json):
-  
+
   id = nativeFromJson<String>(json['id']),
   nombre = nativeFromJson<String>(json['nombre']),
   orden = nativeFromJson<int>(json['orden']),
@@ -145,15 +150,15 @@ class MisProductosProductosPuesto {
     }
 
     final MisProductosProductosPuesto otherTyped = other as MisProductosProductosPuesto;
-    return id == otherTyped.id && 
-    nombre == otherTyped.nombre && 
-    orden == otherTyped.orden && 
+    return id == otherTyped.id &&
+    nombre == otherTyped.nombre &&
+    orden == otherTyped.orden &&
     cafeteria == otherTyped.cafeteria;
-    
+
   }
   @override
   int get hashCode => Object.hashAll([id.hashCode, nombre.hashCode, orden.hashCode, cafeteria.hashCode]);
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -176,7 +181,7 @@ class MisProductosProductosPuesto {
 class MisProductosProductosPuestoCafeteria {
   final String id;
   MisProductosProductosPuestoCafeteria.fromJson(dynamic json):
-  
+
   id = nativeFromJson<String>(json['id']);
   @override
   bool operator ==(Object other) {
@@ -189,11 +194,11 @@ class MisProductosProductosPuestoCafeteria {
 
     final MisProductosProductosPuestoCafeteria otherTyped = other as MisProductosProductosPuestoCafeteria;
     return id == otherTyped.id;
-    
+
   }
   @override
   int get hashCode => id.hashCode;
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -210,7 +215,7 @@ class MisProductosProductosPuestoCafeteria {
 class MisProductosData {
   final List<MisProductosProductos> productos;
   MisProductosData.fromJson(dynamic json):
-  
+
   productos = (json['productos'] as List<dynamic>)
         .map((e) => MisProductosProductos.fromJson(e))
         .toList();
@@ -225,11 +230,11 @@ class MisProductosData {
 
     final MisProductosData otherTyped = other as MisProductosData;
     return productos == otherTyped.productos;
-    
+
   }
   @override
   int get hashCode => productos.hashCode;
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};

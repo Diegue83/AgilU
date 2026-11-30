@@ -38,20 +38,17 @@ void main() {
     return vm;
   }
 
-  test('las horas con menos de la anticipación se muestran deshabilitadas', () {
+  test('oculta las horas que no cumplen la anticipación mínima', () {
     final f = carrito(_central, [_torta]).franjas;
-    final cercanas = f.where((x) => x.muyPronto).map((x) => x.hora).toList();
-    expect(
-        cercanas, [DateTime(2026, 11, 10, 10, 30), DateTime(2026, 11, 10, 11)]);
-    expect(
-        f.firstWhere((x) => x.elegible).hora, DateTime(2026, 11, 10, 11, 30));
+    expect(f.every((x) => !x.muyPronto), isTrue);
+    expect(f.first.hora, DateTime(2026, 11, 10, 11, 30));
   });
 
   test('elegir una hora muy cercana muestra el aviso de la anticipación', () {
     final vm = carrito(_central, [_torta])
       ..elegirHora(DateTime(2026, 11, 10, 10, 30));
     expect(vm.validar(),
-        'Los pedidos requieren 60 minutos de anticipación. Elige otra hora.');
+        'La preparación requiere al menos 60 minutos. Elige otra hora.');
   });
 
   test(
@@ -71,5 +68,31 @@ void main() {
 
   test('sin la opción de la cocina, ni los inmediatos se libran', () {
     expect(carrito(_central, [_agua]).anticipacionMinutos, 60);
+  });
+
+  test('suma por unidad dentro de cada estación y usa la más lenta', () {
+    const guisado = Producto(
+      id: 'g',
+      nombre: 'Guisado',
+      descripcion: '',
+      precio: 40,
+      categoria: 'Comida',
+      cafeteriaId: 'c1',
+      estacion: 'Guisados',
+      preparacionMinutos: 30,
+    );
+    const tortaLenta = Producto(
+      id: 't2',
+      nombre: 'Torta especial',
+      descripcion: '',
+      precio: 60,
+      categoria: 'Comida',
+      cafeteriaId: 'c1',
+      estacion: 'Tortas',
+      preparacionMinutos: 45,
+    );
+    final vm = carrito(_central, [guisado, guisado, tortaLenta, tortaLenta]);
+    expect(vm.minutosRecogidaMinimos, 90);
+    expect(vm.horasDisponibles.first, DateTime(2026, 11, 10, 12));
   });
 }

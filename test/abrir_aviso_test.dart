@@ -10,10 +10,14 @@ void main() {
         DestinoAviso.ticket);
     expect(a({'evento': 'pago_rechazado', 'pedidoId': 'p1'}).destino,
         DestinoAviso.ticket);
+    expect(a({'evento': 'hora_recogida_actualizada', 'pedidoId': 'p1'}).destino,
+        DestinoAviso.ticket);
     // Las versiones anteriores mandaban "tipo".
     expect(a({'tipo': 'pedido_listo', 'pedidoId': 'p1'}).destino,
         DestinoAviso.ticket);
     expect(a({'evento': 'comprobante', 'pedidoId': 'p1'}).destino,
+        DestinoAviso.panel);
+    expect(a({'evento': 'recordatorio_preparacion', 'pedidoId': 'p1'}).destino,
         DestinoAviso.panel);
     expect(a({'evento': 'solicitud'}).destino, DestinoAviso.panel);
     expect(a({'evento': 'pedido_listo'}).destino, DestinoAviso.ninguno);

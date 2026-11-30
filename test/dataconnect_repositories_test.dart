@@ -23,6 +23,7 @@ void main() {
       'ofertaHasta': null,
       'esEspecialidad': false,
       'preparacionInmediata': false,
+      'tiempoPreparacionMinutos': 25,
       'controlarStock': true,
       'cantidadEnStock': 2,
       'puesto': {
@@ -44,6 +45,7 @@ void main() {
     expect(p.estacion, 'Guisados');
     expect(p.controlarStock, isTrue);
     expect(p.existencias, 2);
+    expect(p.preparacionMinutos, 25);
     expect(p.etiquetaExistencias, 'Agotado');
   });
 

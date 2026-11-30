@@ -221,14 +221,25 @@ class _PedidoListTile extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Chip(
+            Container(
               key: Key('pedido-estado-${pedido.id}'),
-              avatar: Icon(_iconoEstado, color: colorEstado, size: 18),
-              label: Text(pedido.estado.etiqueta),
-              labelStyle: TextStyle(color: colorEstado),
-              backgroundColor: colorEstado.withValues(alpha: 0.10),
-              visualDensity: VisualDensity.compact,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: colorEstado.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(_iconoEstado, color: colorEstado, size: 16),
+                  const SizedBox(width: 4),
+                  Text(pedido.estado.etiqueta,
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelMedium
+                          ?.copyWith(color: colorEstado)),
+                ],
+              ),
             ),
             Text('Recoge ${ReglasPedido.formatearHora(pedido.recogerA)}'),
           ],

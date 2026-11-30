@@ -200,7 +200,13 @@ class _MenuScaffold extends StatelessWidget {
                                   style: TextStyle(
                                       color: Colors.orange.shade800,
                                       fontWeight: FontWeight.bold)),
-                            TextSpan(text: p.descripcion),
+                            TextSpan(
+                              text: p.preparacionInmediata
+                                  ? 'Preparación inmediata'
+                                  : 'Preparación estimada: ${p.preparacionMinutos} min',
+                            ),
+                            if (p.descripcion.isNotEmpty)
+                              TextSpan(text: ' · ${p.descripcion}'),
                           ]))
                         : Text(p.agotadoPorExistencias
                             ? 'Agotado'

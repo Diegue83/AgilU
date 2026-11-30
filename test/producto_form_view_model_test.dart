@@ -33,6 +33,8 @@ void main() {
     expect(
         vm.validar('Torta', 'abc', 'e1').precio, 'Escribe un precio válido.');
     expect(vm.validar('Torta', '45,50', 'e1').hayErrores, isFalse);
+    expect(vm.validar('Torta', '45', 'e1', preparacionMinutos: '0').preparacion,
+        'Escribe un tiempo mayor a 0 minutos.');
   });
 
   test('guarda con los datos limpios', () async {
@@ -44,12 +46,14 @@ void main() {
       precio: '\$65',
       estacionId: 'e1',
       disponible: true,
+      preparacionMinutos: '25',
     );
     expect(ok, isTrue);
     final p = repo.productos.last;
     expect(p.nombre, 'Torta cubana');
     expect(p.precio, 65);
     expect(p.estacionId, 'e1');
+    expect(p.preparacionMinutos, 25);
   });
 
   test('con errores no llama al repositorio', () async {

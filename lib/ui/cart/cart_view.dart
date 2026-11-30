@@ -43,6 +43,16 @@ class CartView extends StatelessWidget {
                   'queda como adeudo y baja tu confianza.'),
             const SizedBox(height: 8),
             const Text(
+              'La hora es estimada y puede retrasarse según cuándo comience la preparación.',
+              style: TextStyle(fontSize: 12),
+            ),
+            for (final estacion in vm.porEstacion.entries)
+              Text(
+                '${estacion.key}: ${estacion.value.fold<int>(0, (m, i) => m + i.producto.minutosPreparacion * i.cantidad)} min de preparación',
+                style: const TextStyle(fontSize: 12),
+              ),
+            const SizedBox(height: 8),
+            const Text(
               'Una vez que el encargado empiece a prepararlo ya no podrás cancelarlo.',
               style: TextStyle(fontSize: 12),
             ),
@@ -114,8 +124,7 @@ class CartView extends StatelessWidget {
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                         child: libres.isEmpty
                             ? const Text(
-                                'Ya no hay horarios disponibles para hoy. '
-                                'Los pedidos se hacen con 1 hora de anticipación.')
+                                'Ya no hay horarios que permitan la anticipación y preparación estimadas.')
                             : DropdownButtonFormField<DateTime>(
                                 value: libres.contains(vm.recogerA)
                                     ? vm.recogerA
@@ -140,11 +149,11 @@ class CartView extends StatelessWidget {
                                 onChanged: vm.elegirHora,
                               ),
                       ),
-                      if (vm.anticipacionMinutos > 0)
+                      if (vm.minutosRecogidaMinimos > 0)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                           child: Text(
-                            'Los pedidos requieren un mínimo de ${vm.anticipacionMinutos} minutos de anticipación.',
+                            'Elige una hora con al menos ${vm.minutosRecogidaMinimos} minutos para anticipación y preparación. La hora estimada puede ajustarse cuando la cocina comience.',
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ),

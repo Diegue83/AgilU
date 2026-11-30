@@ -65,6 +65,8 @@ class MockPedidoRepository implements PedidoRepository {
       alRecoger: pedido.pagoAlRecoger,
       codigoEntrega: pedido.pagoAlRecoger ? '1234' : null,
       recogerA: pedido.recogerA,
+      preparacionMinutos: pedido.items.fold<int>(
+          0, (s, i) => s + i.producto.minutosPreparacion * i.cantidad),
       total: pedido.total,
       cafeteria: 'Cafetería central',
       banco: 'Banco Ejemplo',
@@ -75,7 +77,12 @@ class MockPedidoRepository implements PedidoRepository {
           LineaTicket(i.cantidad, i.producto.nombre, i.precioUnitario),
       ],
     );
-    return PedidoCreado(id, folio);
+    return PedidoCreado(
+      id,
+      folio,
+      preparacionMinutos: pedido.items.fold<int>(
+          0, (s, i) => s + i.producto.minutosPreparacion * i.cantidad),
+    );
   }
 
   @override
@@ -110,8 +117,13 @@ class MockPedidoRepository implements PedidoRepository {
   @override
   Future<Confianza> confianza() async {
     final deudas = tickets.values.where((t) => t.debe);
+    final noRecogidosConDeuda = tickets.values
+        .where((t) => t.estado == EstadoPedido.noRecogido && t.debe)
+        .length;
+    final faltasSinDeuda =
+        sinRecoger > noRecogidosConDeuda ? sinRecoger - noRecogidosConDeuda : 0;
     return Confianza(
-      puntos: (100 - 20 * sinRecoger).clamp(0, 100),
+      puntos: (100 - 20 * (faltasSinDeuda + deudas.length)).clamp(0, 100),
       noRecogidos: sinRecoger,
       adeudo: deudas.fold(0.0, (s, t) => s + t.total),
       creditosAbiertos: deudas.length,

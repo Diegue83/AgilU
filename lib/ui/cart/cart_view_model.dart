@@ -91,35 +91,47 @@ class CartViewModel extends ChangeNotifier {
     return c.permitirInmediatos && soloInmediatos ? 0 : c.anticipacionMinutos;
   }
 
+  int _minutosPreparacion(List<ItemCarrito> lineas) => lineas.fold(
+      0,
+      (total, linea) =>
+          total + linea.producto.minutosPreparacion * linea.cantidad);
+
+  int get minutosRecogidaMinimos {
+    final estimacionMasLenta = porEstacion.values.fold<int>(
+      0,
+      (maximo, lineas) {
+        final estimacion = _minutosPreparacion(lineas);
+        return estimacion > maximo ? estimacion : maximo;
+      },
+    );
+    return estimacionMasLenta > anticipacionMinutos
+        ? estimacionMasLenta
+        : anticipacionMinutos;
+  }
+
   List<DateTime> get horasDisponibles {
     final c = cafeteria;
-    if (c == null) return ReglasPedido.horasDisponibles(_ahora());
+    if (c == null) {
+      return ReglasPedido.horasDisponibles(
+        _ahora(),
+        anticipacion: minutosRecogidaMinimos,
+      );
+    }
     return ReglasPedido.horasDisponibles(
       _ahora(),
-      anticipacion: anticipacionMinutos,
+      anticipacion: minutosRecogidaMinimos,
       intervalo: c.intervaloMinutos,
       apertura: c.aperturaMinutos,
       cierre: c.cierreMinutos,
     );
   }
 
-  /// Horas de hoy: las que no cumplen la anticipación aparecen antes,
-  /// deshabilitadas, y las que ya se llenaron quedan marcadas.
+  /// Horas de hoy que cumplen el tiempo mínimo; las franjas llenas quedan marcadas.
   List<Franja> get franjas {
     final c = cafeteria;
     final capacidad = c?.capacidadPorFranja;
     final validas = horasDisponibles;
-    final cercanas = c == null
-        ? const <DateTime>[]
-        : ReglasPedido.horasDisponibles(
-            _ahora(),
-            anticipacion: 0,
-            intervalo: c.intervaloMinutos,
-            apertura: c.aperturaMinutos,
-            cierre: c.cierreMinutos,
-          ).where((h) => !validas.contains(h)).toList();
     return [
-      for (final h in cercanas) Franja(h, muyPronto: true),
       for (final h in validas)
         Franja(h,
             llena: capacidad != null && (_ocupacion[h] ?? 0) >= capacidad),
@@ -223,7 +235,7 @@ class CartViewModel extends ChangeNotifier {
     if (!horasDisponibles.any((h) => h.isAtSameMomentAs(recogerA!))) {
       recogerA = null;
       notifyListeners();
-      return 'Los pedidos requieren $anticipacionMinutos minutos de anticipación. Elige otra hora.';
+      return 'La preparación requiere al menos $minutosRecogidaMinimos minutos. Elige otra hora.';
     }
     if (!_horaLibre(recogerA!)) {
       recogerA = null;
@@ -278,6 +290,7 @@ class CartViewModel extends ChangeNotifier {
             folio: creado.folio,
             recogerA: hora,
             total: pedido.total,
+            preparacionMinutos: creado.preparacionMinutos,
             estacion: estacion,
             pagoAlRecoger: alRecoger));
         unawaited(
@@ -315,6 +328,7 @@ class CartViewModel extends ChangeNotifier {
       folio: creados.first.folio,
       recogerA: hora,
       total: creados.first.total,
+      preparacionMinutos: creados.first.preparacionMinutos,
       estacion: creados.first.estacion,
       pagoAlRecoger: alRecoger,
       otros: creados.skip(1).toList(),

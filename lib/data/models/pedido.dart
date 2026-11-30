@@ -42,6 +42,7 @@ class ResultadoPedido {
   final String folio;
   final DateTime recogerA;
   final double total;
+  final int preparacionMinutos;
 
   /// Estación que cobra este pedido.
   final String estacion;
@@ -60,6 +61,7 @@ class ResultadoPedido {
       required this.folio,
       required this.recogerA,
       required this.total,
+      this.preparacionMinutos = 0,
       this.estacion = '',
       this.pagoAlRecoger = false,
       this.otros = const [],
@@ -70,5 +72,6 @@ class ResultadoPedido {
 class PedidoCreado {
   final String id;
   final String folio;
-  const PedidoCreado(this.id, this.folio);
+  final int preparacionMinutos;
+  const PedidoCreado(this.id, this.folio, {this.preparacionMinutos = 0});
 }

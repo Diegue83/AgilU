@@ -14,14 +14,64 @@ import '../../data/repositories/pedido_repository.dart';
 import '../comun/imagen_comprobante.dart';
 import 'ticket_view_model.dart';
 
-/// Pantalla que aparece al confirmar un pedido: muestra el ticket.
+/// Confirmación de compra: solo muestra la lista de tickets; cada fila abre su
+/// detalle por separado.
 class ConfirmacionView extends StatelessWidget {
   final ResultadoPedido resultado;
   const ConfirmacionView({super.key, required this.resultado});
 
   @override
-  Widget build(BuildContext context) => TicketView(
-      pedidoId: resultado.id, otros: resultado.otros, aviso: resultado.aviso);
+  Widget build(BuildContext context) {
+    final tickets = [resultado, ...resultado.otros];
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+            tickets.length == 1 ? 'Pedido realizado' : 'Pedidos realizados'),
+        automaticallyImplyLeading: false,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Text(tickets.length == 1
+              ? 'Tu ticket está pendiente.'
+              : 'Estos son los tickets pendientes de cada estación.'),
+          const SizedBox(height: 8),
+          for (final ticket in tickets)
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: Text('${ticket.folio} · ${ticket.estacion}'),
+                subtitle: Text(
+                  '${ticket.pagoAlRecoger ? 'Paga al recoger' : 'Pendiente de pago'}'
+                  ' · Recoge ${ReglasPedido.formatearHora(ticket.recogerA)}'
+                  ' · Preparación ${ticket.preparacionMinutos} min'
+                  ' · \$${ticket.total.toStringAsFixed(2)}',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => TicketView(pedidoId: ticket.id)),
+                ),
+              ),
+            ),
+          if (resultado.aviso != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              resultado.aviso!,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
+          const SizedBox(height: 16),
+          OutlinedButton(
+            onPressed: () => Navigator.pushNamedAndRemoveUntil(
+                context, Routes.menu, (_) => false),
+            child: const Text('Volver al menú'),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// HU-08 y HU-22: instrucciones de pago, carga del comprobante y recibo.
@@ -189,6 +239,16 @@ class _Ticket extends StatelessWidget {
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     Text(t.detalleRecogida, textAlign: TextAlign.center),
+                    if (t.recogidaAjustada)
+                      const Text(
+                        'La hora estimada se ajustó al comenzar la preparación.',
+                        textAlign: TextAlign.center,
+                      ),
+                    if (t.preparacionMinutos > 0)
+                      Text(
+                        'Preparación estimada: ${t.preparacionMinutos} min',
+                        textAlign: TextAlign.center,
+                      ),
                     const Divider(height: 32),
                     for (final l in t.lineas)
                       Row(

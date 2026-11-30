@@ -7,6 +7,7 @@ class CrearMiProductoVariablesBuilder {
   String puestoId;
   bool disponible;
   Optional<bool> _preparacionInmediata = Optional.optional(nativeFromJson, nativeToJson);
+  int tiempoPreparacionMinutos;
   Optional<bool> _controlarStock = Optional.optional(nativeFromJson, nativeToJson);
   Optional<int> _cantidadEnStock = Optional.optional(nativeFromJson, nativeToJson);
 
@@ -27,7 +28,7 @@ class CrearMiProductoVariablesBuilder {
    return this;
   }
 
-  CrearMiProductoVariablesBuilder(this._dataConnect, {required  this.nombre,required  this.precio,required  this.puestoId,required  this.disponible,});
+  CrearMiProductoVariablesBuilder(this._dataConnect, {required  this.nombre,required  this.precio,required  this.puestoId,required  this.disponible,required  this.tiempoPreparacionMinutos,});
   Deserializer<CrearMiProductoData> dataDeserializer = (dynamic json)  => CrearMiProductoData.fromJson(jsonDecode(json));
   Serializer<CrearMiProductoVariables> varsSerializer = (CrearMiProductoVariables vars) => jsonEncode(vars.toJson());
   Future<OperationResult<CrearMiProductoData, CrearMiProductoVariables>> execute() {
@@ -35,7 +36,7 @@ class CrearMiProductoVariablesBuilder {
   }
 
   MutationRef<CrearMiProductoData, CrearMiProductoVariables> ref() {
-    CrearMiProductoVariables vars= CrearMiProductoVariables(nombre: nombre,descripcion: _descripcion,precio: precio,puestoId: puestoId,disponible: disponible,preparacionInmediata: _preparacionInmediata,controlarStock: _controlarStock,cantidadEnStock: _cantidadEnStock,);
+    CrearMiProductoVariables vars= CrearMiProductoVariables(nombre: nombre,descripcion: _descripcion,precio: precio,puestoId: puestoId,disponible: disponible,preparacionInmediata: _preparacionInmediata,tiempoPreparacionMinutos: tiempoPreparacionMinutos,controlarStock: _controlarStock,cantidadEnStock: _cantidadEnStock,);
     return _dataConnect.mutation("CrearMiProducto", dataDeserializer, varsSerializer, vars);
   }
 }
@@ -44,7 +45,7 @@ class CrearMiProductoVariablesBuilder {
 class CrearMiProductoProductoInsert {
   final String id;
   CrearMiProductoProductoInsert.fromJson(dynamic json):
-  
+
   id = nativeFromJson<String>(json['id']);
   @override
   bool operator ==(Object other) {
@@ -57,11 +58,11 @@ class CrearMiProductoProductoInsert {
 
     final CrearMiProductoProductoInsert otherTyped = other as CrearMiProductoProductoInsert;
     return id == otherTyped.id;
-    
+
   }
   @override
   int get hashCode => id.hashCode;
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -78,7 +79,7 @@ class CrearMiProductoProductoInsert {
 class CrearMiProductoData {
   final CrearMiProductoProductoInsert producto_insert;
   CrearMiProductoData.fromJson(dynamic json):
-  
+
   producto_insert = CrearMiProductoProductoInsert.fromJson(json['producto_insert']);
   @override
   bool operator ==(Object other) {
@@ -91,11 +92,11 @@ class CrearMiProductoData {
 
     final CrearMiProductoData otherTyped = other as CrearMiProductoData;
     return producto_insert == otherTyped.producto_insert;
-    
+
   }
   @override
   int get hashCode => producto_insert.hashCode;
-  
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -116,36 +117,39 @@ class CrearMiProductoVariables {
   final String puestoId;
   final bool disponible;
   late final Optional<bool>preparacionInmediata;
+  final int tiempoPreparacionMinutos;
   late final Optional<bool>controlarStock;
   late final Optional<int>cantidadEnStock;
   @Deprecated('fromJson is deprecated for Variable classes as they are no longer required for deserialization.')
   CrearMiProductoVariables.fromJson(Map<String, dynamic> json):
-  
+
   nombre = nativeFromJson<String>(json['nombre']),
   precio = nativeFromJson<double>(json['precio']),
   puestoId = nativeFromJson<String>(json['puestoId']),
-  disponible = nativeFromJson<bool>(json['disponible']) {
-  
-  
-  
+  disponible = nativeFromJson<bool>(json['disponible']),
+  tiempoPreparacionMinutos = nativeFromJson<int>(json['tiempoPreparacionMinutos']) {
+
+
+
     descripcion = Optional.optional(nativeFromJson, nativeToJson);
     descripcion.value = json['descripcion'] == null ? null : nativeFromJson<String>(json['descripcion']);
-  
-  
-  
-  
-  
+
+
+
+
+
     preparacionInmediata = Optional.optional(nativeFromJson, nativeToJson);
     preparacionInmediata.value = json['preparacionInmediata'] == null ? null : nativeFromJson<bool>(json['preparacionInmediata']);
-  
-  
+
+
+
     controlarStock = Optional.optional(nativeFromJson, nativeToJson);
     controlarStock.value = json['controlarStock'] == null ? null : nativeFromJson<bool>(json['controlarStock']);
-  
-  
+
+
     cantidadEnStock = Optional.optional(nativeFromJson, nativeToJson);
     cantidadEnStock.value = json['cantidadEnStock'] == null ? null : nativeFromJson<int>(json['cantidadEnStock']);
-  
+
   }
   @override
   bool operator ==(Object other) {
@@ -157,19 +161,20 @@ class CrearMiProductoVariables {
     }
 
     final CrearMiProductoVariables otherTyped = other as CrearMiProductoVariables;
-    return nombre == otherTyped.nombre && 
-    descripcion == otherTyped.descripcion && 
-    precio == otherTyped.precio && 
-    puestoId == otherTyped.puestoId && 
-    disponible == otherTyped.disponible && 
-    preparacionInmediata == otherTyped.preparacionInmediata && 
-    controlarStock == otherTyped.controlarStock && 
+    return nombre == otherTyped.nombre &&
+    descripcion == otherTyped.descripcion &&
+    precio == otherTyped.precio &&
+    puestoId == otherTyped.puestoId &&
+    disponible == otherTyped.disponible &&
+    preparacionInmediata == otherTyped.preparacionInmediata &&
+    tiempoPreparacionMinutos == otherTyped.tiempoPreparacionMinutos &&
+    controlarStock == otherTyped.controlarStock &&
     cantidadEnStock == otherTyped.cantidadEnStock;
-    
+
   }
   @override
-  int get hashCode => Object.hashAll([nombre.hashCode, descripcion.hashCode, precio.hashCode, puestoId.hashCode, disponible.hashCode, preparacionInmediata.hashCode, controlarStock.hashCode, cantidadEnStock.hashCode]);
-  
+  int get hashCode => Object.hashAll([nombre.hashCode, descripcion.hashCode, precio.hashCode, puestoId.hashCode, disponible.hashCode, preparacionInmediata.hashCode, tiempoPreparacionMinutos.hashCode, controlarStock.hashCode, cantidadEnStock.hashCode]);
+
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> json = {};
@@ -183,6 +188,7 @@ class CrearMiProductoVariables {
     if(preparacionInmediata.state == OptionalState.set) {
       json['preparacionInmediata'] = preparacionInmediata.toJson();
     }
+    json['tiempoPreparacionMinutos'] = nativeToJson<int>(tiempoPreparacionMinutos);
     if(controlarStock.state == OptionalState.set) {
       json['controlarStock'] = controlarStock.toJson();
     }
@@ -199,6 +205,7 @@ class CrearMiProductoVariables {
     required this.puestoId,
     required this.disponible,
     required this.preparacionInmediata,
+    required this.tiempoPreparacionMinutos,
     required this.controlarStock,
     required this.cantidadEnStock,
   });

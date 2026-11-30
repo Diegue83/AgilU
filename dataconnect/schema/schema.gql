@@ -91,6 +91,7 @@ type Producto @table {
   esEspecialidad: Boolean! @default(value: false)
   # HU-07: se entrega al momento (ej. bebidas frías preempaquetadas).
   preparacionInmediata: Boolean! @default(value: false)
+  tiempoPreparacionMinutos: Int! @default(value: 10)
   puesto: Puesto!
 }
 
@@ -103,6 +104,10 @@ type Pedido @table {
   estado: String! @default(value: "por_pagar")
   fechaCreacion: Timestamp! @default(expr: "request.time")
   recogerA: Timestamp!
+  tiempoPreparacionMinutos: Int! @default(value: 0)
+  recogidaAjustada: Boolean! @default(value: false)
+  avisoCambioRecogidaEnviado: Boolean! @default(value: false)
+  recordatorioPreparacionEnviado: Boolean! @default(value: false)
   notas: String
   # HU-08: el alumno transfiere con esta referencia como concepto y sube el
   # comprobante; el encargado lo valida antes de que el pedido entre a cocina.
