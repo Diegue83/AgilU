@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 
 import 'core/routes.dart';
 import 'core/theme.dart';
+import 'core/tema_controller.dart';
 import 'data/models/pedido.dart';
 import 'data/repositories/avisos_repository.dart';
 import 'ui/admin/admin_view.dart';
@@ -108,12 +109,15 @@ class _AgilUAppState extends State<AgilUApp> {
 
   @override
   Widget build(BuildContext context) {
+    final tema = context.watch<TemaController>();
     return MaterialApp(
       scaffoldMessengerKey: _mensajero,
       navigatorKey: _navegador,
       title: 'ÁgilU',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: tema.mode,
       initialRoute: widget.rutaInicial,
       onGenerateInitialRoutes: (ruta) => [
         MaterialPageRoute(

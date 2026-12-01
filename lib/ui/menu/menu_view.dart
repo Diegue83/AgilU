@@ -1,17 +1,23 @@
+import 'dart:async';
+
 import '../avisos/avisos_view.dart';
 import '../comun/contadores.dart';
 import '../cuenta/cuenta_view.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/routes.dart';
+import '../../data/models/perfil.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/avisos_repository.dart';
 import '../../data/repositories/menu_repository.dart';
+import '../../data/repositories/perfil_repository.dart';
 import '../../data/repositories/pedido_repository.dart';
 import '../cart/cart_view_model.dart';
 import '../comun/foto_producto.dart';
 import '../pedido/mis_pedidos_view.dart';
+import 'tutorial_alumno.dart';
 import 'menu_view_model.dart';
 
 class MenuView extends StatelessWidget {
@@ -31,8 +37,55 @@ class MenuView extends StatelessWidget {
   }
 }
 
-class _MenuScaffold extends StatelessWidget {
+class _MenuScaffold extends StatefulWidget {
   const _MenuScaffold();
+
+  @override
+  State<_MenuScaffold> createState() => _MenuScaffoldState();
+}
+
+class _MenuScaffoldState extends State<_MenuScaffold> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _mostrarTutorialAlumno());
+  }
+
+  Future<void> _mostrarTutorialAlumno() async {
+    final uid = context.read<AuthRepository>().uidActual;
+    if (uid == null || uid.isEmpty) return;
+
+    try {
+      final perfil = await context.read<PerfilRepository>().miPerfil();
+      if (!mounted || perfil?.rol != RolUsuario.alumno) return;
+
+      final preferencias = await SharedPreferences.getInstance();
+      final clave = 'tutorial_alumno_v1_1_2_$uid';
+      if (preferencias.getBool(clave) == true || !mounted) return;
+
+      final completado = await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const TutorialAlumnoDialog(),
+      );
+      if (!mounted || completado != true) return;
+
+      final guardado = await preferencias.setBool(clave, true);
+      if (!guardado && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('La guía podría volver a mostrarse la próxima vez.'),
+        ));
+      }
+    } on Exception catch (error) {
+      debugPrint('No se pudo mostrar o guardar la guía del alumno: $error');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('No se pudo abrir la guía de funciones.'),
+        ));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

@@ -1,4 +1,5 @@
 import 'package:agilu/app.dart';
+import 'package:agilu/core/tema_controller.dart';
 import 'package:agilu/core/routes.dart';
 import 'package:agilu/data/models/perfil.dart';
 import 'package:agilu/data/repositories/auth_repository.dart';
@@ -25,7 +26,9 @@ import 'package:agilu/data/models/ticket.dart';
 import 'package:agilu/data/models/pedido_panel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+const _tutorialAlumnoKey = 'tutorial_alumno_v1_1_2_usuario-demo';
 const _encargado = Perfil(
   nombre: 'Beto',
   correo: 'beto@utng.edu.mx',
@@ -66,11 +69,19 @@ Widget _app(AuthRepository auth,
         ChangeNotifierProvider(
             create: (_) =>
                 ContadoresController(contadores ?? MockContadoresRepository())),
+        ChangeNotifierProvider(
+            create: (_) => TemaController(mode: ThemeMode.system)),
       ],
       child: AgilUApp(rutaInicial: ruta),
     );
 
-Future<void> _iniciarSesion(WidgetTester tester) async {
+Future<void> _iniciarSesion(
+  WidgetTester tester, {
+  bool mostrarTutorial = false,
+}) async {
+  SharedPreferences.setMockInitialValues(
+    mostrarTutorial ? {} : {_tutorialAlumnoKey: true},
+  );
   await tester.enterText(find.byType(TextField).at(0), 'alumno@utng.edu.mx');
   await tester.enterText(find.byType(TextField).at(1), '123456');
   await tester.tap(find.text('Iniciar sesión'));
@@ -101,6 +112,59 @@ void main() {
     await tester.pumpWidget(_app(MockAuthRepository()));
     await _iniciarSesion(tester);
     expect(find.text('Menú de hoy'), findsOneWidget);
+  });
+
+  testWidgets('el tutorial de alumno se puede omitir y se guarda',
+      (tester) async {
+    await tester.pumpWidget(_app(MockAuthRepository()));
+    await _iniciarSesion(tester, mostrarTutorial: true);
+
+    expect(find.text('Explora el menú'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tutorial-omitir')));
+    await tester.pumpAndSettle();
+
+    final preferencias = await SharedPreferences.getInstance();
+    expect(preferencias.getBool(_tutorialAlumnoKey), isTrue);
+    expect(find.byKey(const Key('tutorial-titulo')), findsNothing);
+  });
+
+  testWidgets('el tutorial permite avanzar por las funciones de alumno',
+      (tester) async {
+    await tester.pumpWidget(_app(MockAuthRepository()));
+    await _iniciarSesion(tester, mostrarTutorial: true);
+
+    expect(find.text('Explora el menú'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tutorial-siguiente')));
+    await tester.pumpAndSettle();
+    expect(find.text('Arma tu pedido'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tutorial-siguiente')));
+    await tester.pumpAndSettle();
+    expect(find.text('Dale seguimiento'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('tutorial-siguiente')));
+    await tester.pumpAndSettle();
+
+    final preferencias = await SharedPreferences.getInstance();
+    expect(preferencias.getBool(_tutorialAlumnoKey), isTrue);
+    expect(find.byKey(const Key('tutorial-titulo')), findsNothing);
+  });
+
+  testWidgets('la preferencia de apariencia cambia el tema y persiste',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(_app(MockAuthRepository(), ruta: Routes.cuenta));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('selector-tema')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Oscuro').last);
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.dark);
+    expect(Theme.of(tester.element(find.byType(Scaffold).first)).brightness,
+        Brightness.dark);
+    final preferencias = await SharedPreferences.getInstance();
+    expect(preferencias.getString(TemaController.clavePreferencia), 'dark');
   });
 
   testWidgets('login de un encargado lleva a su panel', (tester) async {
@@ -355,6 +419,8 @@ void main() {
         Provider<Notificador>(create: (_) => MockNotificador()),
         ChangeNotifierProvider(
             create: (_) => ContadoresController(MockContadoresRepository())),
+        ChangeNotifierProvider(
+            create: (_) => TemaController(mode: ThemeMode.system)),
       ],
       child: const AgilUApp(),
     ));

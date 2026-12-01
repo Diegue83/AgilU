@@ -9,6 +9,7 @@ import 'app.dart';
 import 'core/app_config.dart';
 import 'core/conector.dart';
 import 'core/routes.dart';
+import 'core/tema_controller.dart';
 import 'data/repositories/actualizacion_repository.dart';
 import 'data/repositories/almacen_archivos.dart';
 import 'data/repositories/auth_repository.dart';
@@ -76,10 +77,12 @@ Future<void> main() async {
   final perfil = sesion == null
       ? null
       : await perfiles.miPerfil().then((p) => p, onError: (_) => null);
+  final tema = await TemaController.cargar();
 
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider<TemaController>.value(value: tema),
         Provider<AuthRepository>.value(value: auth),
         Provider<PerfilRepository>.value(value: perfiles),
         Provider<ReporteRepository>(

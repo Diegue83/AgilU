@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/tema_controller.dart';
 import '../../core/routes.dart';
 import '../comun/actualizacion.dart';
 import '../../data/repositories/auth_repository.dart';
@@ -49,6 +52,7 @@ class _Cuenta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<CuentaViewModel>();
+    final tema = context.watch<TemaController>();
     final p = vm.perfil;
     return Scaffold(
       appBar: AppBar(title: const Text('Mi cuenta')),
@@ -66,6 +70,35 @@ class _Cuenta extends StatelessWidget {
                           style: TextStyle(
                               color: Theme.of(context).colorScheme.error)),
                     ),
+                  Text('Apariencia',
+                      style: Theme.of(context).textTheme.titleMedium),
+                  DropdownButtonFormField<ThemeMode>(
+                    key: const Key('selector-tema'),
+                    initialValue: tema.mode,
+                    decoration: const InputDecoration(
+                      labelText: 'Tema de la app',
+                    ),
+                    items: const [
+                      DropdownMenuItem(
+                        value: ThemeMode.system,
+                        child: Text('Automático'),
+                      ),
+                      DropdownMenuItem(
+                        value: ThemeMode.light,
+                        child: Text('Claro'),
+                      ),
+                      DropdownMenuItem(
+                        value: ThemeMode.dark,
+                        child: Text('Oscuro'),
+                      ),
+                    ],
+                    onChanged: (mode) {
+                      if (mode != null) {
+                        unawaited(_guardarTema(context, tema, mode));
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 16),
                   if (p != null) ...[
                     Row(
                       children: [
@@ -258,6 +291,20 @@ class _Cuenta extends StatelessWidget {
               ),
             ),
     );
+  }
+
+  Future<void> _guardarTema(
+      BuildContext context, TemaController tema, ThemeMode mode) async {
+    try {
+      await tema.cambiar(mode);
+    } on Exception catch (error) {
+      debugPrint('No se pudo cambiar el tema: $error');
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('No se pudo guardar el tema seleccionado.'),
+        ));
+      }
+    }
   }
 
   /// Diálogo con campos; [validar] devuelve el problema o null.
