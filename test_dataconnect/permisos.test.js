@@ -110,6 +110,17 @@ const adminDataConnect = {
   },
 };
 
+const actualizarPreparacionProducto = (id, preparacionInmediata, tiempoPreparacionMinutos) =>
+  adminDataConnect.executeGraphql(
+    `mutation P($id: UUID!, $inmediata: Boolean!, $minutos: Int!) {
+       producto_update(id: $id, data: {
+         preparacionInmediata: $inmediata,
+         tiempoPreparacionMinutos: $minutos
+       })
+     }`,
+    { variables: { id, inmediata: preparacionInmediata, minutos: tiempoPreparacionMinutos } },
+  );
+
 // HU-08: deja un pedido pagado (comprobante en revisión y aprobado por el
 // encargado) para las pruebas que necesitan pedidos ya en cocina.
 async function pagado(vars) {
@@ -137,6 +148,17 @@ before(async () => {
   await sembrarCatalogo();
   await comoAdmin('../dataconnect/permisos.gql', 'SembrarPermisos');
   await adminDataConnect.executeGraphql(CONFIG_PRUEBAS, { variables: { id: 'c0000000-0000-4000-8000-000000000001' } });
+  for (const id of [
+    'b0000000-0000-4000-8000-000000000001',
+    'b0000000-0000-4000-8000-000000000002',
+    'b0000000-0000-4000-8000-000000000003',
+    'b0000000-0000-4000-8000-000000000004',
+    'b0000000-0000-4000-8000-000000000005',
+    'b0000000-0000-4000-8000-000000000006',
+    'b0000000-0000-4000-8000-000000000007',
+  ]) {
+    await actualizarPreparacionProducto(id, false, 1);
+  }
   ana = await alumno('ana');
   beto = await alumno('beto');
   await ana.mutation('CrearPerfil', { nombre: 'Ana' });
@@ -402,7 +424,8 @@ describe('crear producto (HU-13)', () => {
   const GUISADOS = 'a0000000000040008000000000000001';
   const nuevo = (cambios = {}) => ({
     nombre: 'Enchiladas', descripcion: 'Rojas', precio: 45,
-    puestoId: GUISADOS, disponible: true, tiempoPreparacionMinutos: 10, ...cambios,
+    puestoId: GUISADOS, disponible: true, preparacionInmediata: true,
+    tiempoPreparacionMinutos: 0, ...cambios,
   });
 
   test('el encargado crea un producto y aparece en el menú', async () => {
@@ -437,7 +460,7 @@ describe('editar producto (HU-15)', () => {
   const cambio = (c = {}) => ({
     id: MOLLETES_ID, nombre: 'Molletes', descripcion: 'Con frijoles',
     precio: 42, puestoId: 'a0000000000040008000000000000001', disponible: true,
-    tiempoPreparacionMinutos: 10, ...c,
+    preparacionInmediata: false, tiempoPreparacionMinutos: 1, ...c,
   });
 
   // Molletes regresa a Guisados con su precio: los pedidos de las demás
@@ -746,9 +769,37 @@ describe('pedido programado (HU-10)', () => {
 
   test('respeta la anticipación mínima configurada', async () => {
     await configurar({ an: 60 });
-    assert.equal(await intentar(pedido({ recogerA: pronto(10) })),
-      'Los pedidos requieren 60 minutos de anticipación. Elige otra hora.');
-    await restaurar();
+    try {
+      assert.equal(await intentar(pedido({ recogerA: pronto(10) })),
+        'La hora elegida debe permitir al menos 60 minutos de anticipación y preparación.');
+    } finally {
+      await restaurar();
+    }
+  });
+
+  test('suma el tiempo de preparación por unidad y cantidad', async () => {
+    await configurar({ an: 0 });
+    await actualizarPreparacionProducto(MOLLETES, false, 4);
+    await actualizarPreparacionProducto(QUESADILLA, false, 7);
+    const items = [
+      { productoId: MOLLETES, cantidad: 2 },
+      { productoId: QUESADILLA, cantidad: 1 },
+    ];
+
+    try {
+      assert.equal(
+        await intentar(pedido({ recogerA: pronto(10), items })),
+        'La hora elegida debe permitir al menos 15 minutos de anticipación y preparación.',
+      );
+      const vars = pedido({ recogerA: pronto(30), items });
+      assert.equal((await ana.mutation('CrearPedido', vars)).data._execute, 2);
+      const { data } = await ana.query('MiPedido', { id: vars.id });
+      assert.equal(data.pedidos[0].tiempoPreparacionMinutos, 15);
+    } finally {
+      await actualizarPreparacionProducto(MOLLETES, false, 1);
+      await actualizarPreparacionProducto(QUESADILLA, false, 1);
+      await restaurar();
+    }
   });
 
   test('rechaza horas fuera del horario de la cafetería', async () => {
@@ -835,18 +886,26 @@ describe('anticipación mínima (HU-07)', () => {
   });
 
   test('si el pedido mezcla un platillo, vuelve a pedir la anticipación', async () => {
-    const r = await ana.mutation('CrearPedido', pedido({
-      recogerA: pronto(10),
-      items: [{ productoId: HORCHATA_ID, cantidad: 1 }, { productoId: MOLLETES, cantidad: 1 }],
-    }));
-    assert.equal(r.data._execute, 0);
-    const d = await ana.query('DiagnosticarPedido', {
-      cafeteriaId: CAFETERIA, recogerA: pronto(10),
-      items: [{ productoId: HORCHATA_ID, cantidad: 1 }, { productoId: MOLLETES, cantidad: 1 }],
-    });
-    assert.equal(d.data.diagnostico.motivo, 'Los pedidos requieren 60 minutos de anticipación. Elige otra hora.');
-    await configurar(0, false);
-    await marcarInmediato(HORCHATA_ID, false);
+    await configurar(60, false);
+    const items = [
+      { productoId: HORCHATA_ID, cantidad: 1 },
+      { productoId: MOLLETES, cantidad: 1 },
+    ];
+    try {
+      const recogerA = pronto(10);
+      const r = await ana.mutation('CrearPedido', pedido({ recogerA, items }));
+      assert.equal(r.data._execute, 0);
+      const d = await ana.query('DiagnosticarPedido', {
+        cafeteriaId: CAFETERIA, recogerA, items,
+      });
+      assert.equal(
+        d.data.diagnostico.motivo,
+        'La hora elegida debe permitir al menos 60 minutos de anticipación y preparación.',
+      );
+    } finally {
+      await configurar(0, false);
+      await marcarInmediato(HORCHATA_ID, false);
+    }
   });
 });
 
@@ -859,7 +918,7 @@ describe('panel operativo (HU-06)', () => {
   let id;
 
   test('el encargado ve los pedidos de hoy de su cafetería en orden de recogida', async () => {
-    const vars = pedido({ recogerA: pronto(3) });
+    const vars = pedido({ recogerA: pronto(10) });
     await ana.mutation('CrearPedido', vars);
     await pagado(vars);
     id = sinGuiones(vars.id);
@@ -894,7 +953,7 @@ describe('panel operativo (HU-06)', () => {
   test('no se aceptan otros estados ni pedidos ajenos', async () => {
     await assert.rejects(beto.mutation('AvanzarPedido', { id, estado: 'entregado' }));
     await assert.rejects(beto.mutation('AvanzarPedido', { id, estado: 'cancelado' }));
-    const otro = pedido({ recogerA: pronto(4) });
+    const otro = pedido({ recogerA: pronto(10) });
     await ana.mutation('CrearPedido', otro);
     const r = await ana.mutation('AvanzarPedido', { id: otro.id, estado: 'preparando' });
     assert.equal(r.data._execute, 0);
@@ -935,15 +994,15 @@ describe('pago anticipado (HU-08)', () => {
     );
   });
 
-  test('el alumno sube su comprobante y el pedido queda en revisión', async () => {
+  test('el alumno puede reemplazar su comprobante en revisión', async () => {
     await subirComprobante({ uid: uidDe(ana), pedidoId: vars.id, imagenBase64: JPG, tipo: 'image/jpeg' }, deps);
     assert.ok([...guardados.keys()].some((k) => k.startsWith(`comprobantes/${CAFETERIA}/`)));
-    const { data } = await ana.query('MiPedido', { id: vars.id });
-    assert.equal(data.pedidos[0].estado, 'pago_en_revision');
-    await assert.rejects(
-      subirComprobante({ uid: uidDe(ana), pedidoId: vars.id, imagenBase64: JPG, tipo: 'image/jpeg' }, deps),
-      /ya no espera comprobante/,
-    );
+    const primero = (await ana.query('MiPedido', { id: vars.id })).data.pedidos[0];
+    assert.equal(primero.estado, 'pago_en_revision');
+    await subirComprobante({ uid: uidDe(ana), pedidoId: vars.id, imagenBase64: JPG, tipo: 'image/jpeg' }, deps);
+    const reemplazado = (await ana.query('MiPedido', { id: vars.id })).data.pedidos[0];
+    assert.equal(reemplazado.estado, 'pago_en_revision');
+    assert.notEqual(reemplazado.comprobanteUrl, primero.comprobanteUrl);
   });
 
   test('el encargado ve los pagos por validar; un alumno no', async () => {
@@ -1053,7 +1112,7 @@ describe('sistema de confianza (HU-23)', () => {
   let dani;
 
   const listoYVencido = async (alumno) => {
-    const vars = pedido({ recogerA: pronto(2) });
+    const vars = pedido({ recogerA: pronto(10) });
     await alumno.mutation('CrearPedido', vars);
     await pagado(vars);
     await beto.mutation('AvanzarPedido', { id: vars.id, estado: 'preparando' });
@@ -1100,7 +1159,7 @@ describe('sistema de confianza (HU-23)', () => {
   });
 
   test('el cierre del día marca lo no recogido y cancela lo que nunca se pagó', async () => {
-    const sinPagar = pedido({ recogerA: pronto(2) });
+    const sinPagar = pedido({ recogerA: pronto(10) });
     await dani.mutation('CrearPedido', sinPagar);
     await adminDataConnect.executeGraphql(
       'mutation V($id: UUID!, $t: Timestamp!) { pedido_update(id: $id, data: { recogerA: $t }) }',
@@ -1504,7 +1563,7 @@ describe('historial del encargado', () => {
 describe('almacenamiento en Supabase: ligar archivos', () => {
   const uidDe = (quien) => quien.auth.currentUser.uid;
 
-  test('el alumno liga un comprobante de su carpeta a su pedido por pagar', async () => {
+  test('el alumno liga y puede reemplazar el comprobante de su carpeta', async () => {
     const p = pedido();
     await ana.mutation('CrearPedido', p);
     const ruta = `${uidDe(ana)}/${p.id}-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg`;
@@ -1512,8 +1571,11 @@ describe('almacenamiento en Supabase: ligar archivos', () => {
     assert.equal(r.data.resultado.estado, 'pago_en_revision');
     const { data } = await ana.query('MiPedido', { id: p.id });
     assert.equal(data.pedidos[0].comprobanteUrl, ruta);
-    const ya = await ana.mutation('EnviarComprobante', { pedidoId: p.id, ruta });
-    assert.equal(ya.data.resultado, null);
+    const nuevaRuta = `${uidDe(ana)}/${p.id}-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.jpg`;
+    const reemplazado = await ana.mutation('EnviarComprobante', { pedidoId: p.id, ruta: nuevaRuta });
+    assert.equal(reemplazado.data.resultado.estado, 'pago_en_revision');
+    const actualizado = await ana.query('MiPedido', { id: p.id });
+    assert.equal(actualizado.data.pedidos[0].comprobanteUrl, nuevaRuta);
   });
 
   test('no se acepta una ruta fuera de la carpeta propia ni con ..', async () => {
@@ -1703,7 +1765,7 @@ describe('pago al recoger y adeudos', () => {
     const c = await confianza();
     assert.equal(c.adeudo, mio.montoTotal);
     assert.equal(c.creditosAbiertos, 1);
-    assert.equal(c.puntos, 100);
+    assert.equal(c.puntos, 80);
 
     // Solo uno a la vez.
     const otro = alRecoger();
@@ -2125,7 +2187,8 @@ describe('existencias', () => {
   before(async () => {
     const r = await beto.mutation('CrearMiProducto', {
       nombre: 'Gelatina', precio: 12, puestoId: 'a0000000000040008000000000000001',
-      disponible: true, controlarStock: true, cantidadEnStock: 3, tiempoPreparacionMinutos: 10,
+      disponible: true, preparacionInmediata: true, controlarStock: true,
+      cantidadEnStock: 3, tiempoPreparacionMinutos: 0,
     });
     gelatina = r.data.producto_insert.id;
   });
@@ -2162,7 +2225,8 @@ describe('existencias', () => {
   test('sin existencias se explica que se agotó', async () => {
     await beto.mutation('EditarMiProducto', {
       id: gelatina, nombre: 'Gelatina', precio: 12, puestoId: 'a0000000000040008000000000000001',
-      disponible: true, controlarStock: true, cantidadEnStock: 0, tiempoPreparacionMinutos: 10,
+      disponible: true, preparacionInmediata: true, controlarStock: true,
+      cantidadEnStock: 0, tiempoPreparacionMinutos: 0,
     });
     const p = pide(1);
     assert.equal((await ana.mutation('CrearPedido', p)).data._execute, 0);
@@ -2180,7 +2244,8 @@ describe('existencias', () => {
     assert.equal((await beto.mutation('CancelarPedido', { id: p.id })).data._execute, 0);
     await assert.rejects(beto.mutation('EditarMiProducto', {
       id: gelatina, nombre: 'Gelatina', precio: 12, puestoId: 'a0000000000040008000000000000001',
-      disponible: true, cantidadEnStock: -1, tiempoPreparacionMinutos: 10,
+      disponible: true, preparacionInmediata: true, cantidadEnStock: -1,
+      tiempoPreparacionMinutos: 0,
     }));
   });
 });

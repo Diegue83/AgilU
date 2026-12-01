@@ -361,13 +361,14 @@ query DiagnosticarPedido(
       WHEN (SELECT local::date <> ahora_local::date FROM m) THEN 'Solo se pueden hacer pedidos para hoy.'
       WHEN (SELECT minuto < apertura_minutos OR minuto > cierre_minutos FROM m)
         THEN 'La hora elegida está fuera del horario de la cafetería.'
-      WHEN (SELECT $3::timestamptz < now() + make_interval(mins =>
+      WHEN (SELECT $3::timestamptz < now() + make_interval(secs =>
               CASE WHEN permitir_inmediatos
                         AND NOT EXISTS (SELECT 1 FROM validos WHERE NOT preparacion_inmediata)
-                   THEN 0
-                   ELSE greatest(anticipacion_minutos,
-                     coalesce((SELECT sum(tiempo_preparacion_minutos * cantidad)
-                               FROM validos), 0))
+                   THEN 0.0::double precision
+                   ELSE greatest(anticipacion_minutos::double precision * 60,
+                     coalesce((SELECT sum(tiempo_preparacion_minutos::bigint * cantidad)
+                               FROM validos)::double precision * 60,
+                     0.0::double precision))
               END) FROM m)
         THEN 'La hora elegida debe permitir al menos ' ||
              (SELECT greatest(anticipacion_minutos,
