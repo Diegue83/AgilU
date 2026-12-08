@@ -182,8 +182,9 @@ Future<void> main() async {
           create: (_) => ActualizacionController(
             GitHubActualizacionRepository(
                 repositorio: AppConfig.repositorioReleases),
-            soportada:
-                !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
+            soportada: !kIsWeb &&
+                defaultTargetPlatform == TargetPlatform.android &&
+                !AppConfig.esVersionPlay,
           ),
         ),
       ],

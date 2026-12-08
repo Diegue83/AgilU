@@ -1,4 +1,4 @@
-package com.example.agilu
+package com.tonacode.agilu
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

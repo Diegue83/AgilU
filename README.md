@@ -155,6 +155,21 @@ Para reemplazar un release existente, incrementa el número de compilación de
 al subirla con `git push --force origin vX.Y.Z`, el workflow reemplaza los dos
 assets y las notas del release.
 
+## Google Play
+
+El paquete es `com.tonacode.agilu`. Hay dos modos de compilación (*flavors*):
+
+- `github` (el de siempre, también sin `--flavor`): APK de los releases de GitHub, que se
+  actualiza solo desde ahí.
+- `play`: paquete `.aab` para Google Play, **sin** el actualizador ni el permiso para
+  instalar APK, porque la política de Play no permite que una app se actualice por otro
+  medio.
+
+El workflow `Release` compila los dos al subir una etiqueta: el APK va al release y el
+`.aab` queda como artefacto del workflow (*Summary → Artifacts*) para subirlo a la
+consola de Play. En Firebase la app Android `com.tonacode.agilu` ya está registrada; los
+secretos `GOOGLE_SERVICES_JSON` y `FIREBASE_OPTIONS_DART` deben traer su configuración.
+
 ## Aviso de privacidad y términos
 
 `sitio/` tiene el aviso de privacidad, los términos y condiciones y la página para
