@@ -113,6 +113,18 @@ class RegistroViewModel extends ChangeNotifier {
     return problema == null;
   }
 
+  /// Aceptó los términos y condiciones y el aviso de privacidad.
+  bool aceptaTerminos = false;
+
+  void aceptarTerminos(bool valor) {
+    aceptaTerminos = valor;
+    if (valor && error == avisoTerminos) error = null;
+    notifyListeners();
+  }
+
+  static const avisoTerminos =
+      'Acepta los términos y el aviso de privacidad para crear tu cuenta.';
+
   void regresar() {
     if (paso == 0 || cargando) return;
     paso = 0;
@@ -124,7 +136,8 @@ class RegistroViewModel extends ChangeNotifier {
   Future<bool> registrar(
       String correo, String contrasena, String confirmacion) async {
     if (cargando || _datos == null) return false;
-    final problema = validarCredenciales(correo, contrasena, confirmacion);
+    final problema = validarCredenciales(correo, contrasena, confirmacion) ??
+        (aceptaTerminos ? null : avisoTerminos);
     if (problema != null) {
       error = problema;
       notifyListeners();

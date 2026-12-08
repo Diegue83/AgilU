@@ -9,6 +9,8 @@ import '../comun/actualizacion.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/pedido_repository.dart';
 import '../../data/repositories/perfil_repository.dart';
+import '../../core/app_config.dart';
+import '../comun/enlaces.dart';
 import 'cuenta_view_model.dart';
 
 /// Mi cuenta: perfil, datos personales, nivel de confianza y seguridad.
@@ -261,6 +263,21 @@ class _Cuenta extends StatelessWidget {
                         style: Theme.of(context).textTheme.bodySmall),
                     const SizedBox(height: 16),
                     const TarjetaVersion(),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.privacy_tip_outlined),
+                      title: const Text('Aviso de privacidad'),
+                      trailing: const Icon(Icons.open_in_new, size: 18),
+                      onTap: () =>
+                          abrirEnlace(context, AppConfig.urlPrivacidad),
+                    ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.gavel_outlined),
+                      title: const Text('Términos y condiciones'),
+                      trailing: const Icon(Icons.open_in_new, size: 18),
+                      onTap: () => abrirEnlace(context, AppConfig.urlTerminos),
+                    ),
                     const SizedBox(height: 16),
                     Text('Seguridad',
                         style: Theme.of(context).textTheme.titleMedium),

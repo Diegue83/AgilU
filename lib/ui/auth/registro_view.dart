@@ -6,6 +6,8 @@ import '../../core/routes.dart';
 import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/avisos_repository.dart';
 import '../../data/repositories/perfil_repository.dart';
+import '../../core/app_config.dart';
+import '../comun/enlaces.dart';
 import 'registro_view_model.dart';
 
 class RegistroView extends StatelessWidget {
@@ -220,6 +222,44 @@ class _RegistroState extends State<_Registro> {
                         decoration: const InputDecoration(
                             labelText: 'Confirma la contraseña'),
                       ),
+                      const SizedBox(height: 8),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Checkbox(
+                            key: const Key('acepta-terminos'),
+                            value: vm.aceptaTerminos,
+                            onChanged: vm.cargando
+                                ? null
+                                : (v) => vm.aceptarTerminos(v ?? false),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  const Text('Acepto los '),
+                                  InkWell(
+                                    onTap: () => abrirEnlace(
+                                        context, AppConfig.urlTerminos),
+                                    child: Text('términos y condiciones',
+                                        style: _enlace(context)),
+                                  ),
+                                  const Text(' y el '),
+                                  InkWell(
+                                    onTap: () => abrirEnlace(
+                                        context, AppConfig.urlPrivacidad),
+                                    child: Text('aviso de privacidad',
+                                        style: _enlace(context)),
+                                  ),
+                                  const Text('.'),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                       if (vm.paso == 1 && error != null) error,
                     ],
                   ),
@@ -231,4 +271,9 @@ class _RegistroState extends State<_Registro> {
       ),
     );
   }
+
+  TextStyle _enlace(BuildContext context) => TextStyle(
+        color: Theme.of(context).colorScheme.primary,
+        decoration: TextDecoration.underline,
+      );
 }

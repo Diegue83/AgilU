@@ -32,6 +32,7 @@ void main() {
       await _esperar();
       vm.elegirCafeteria('c1');
       vm.continuar('Rosa', 'Medina', '');
+      vm.aceptarTerminos(true);
       expect(await vm.registrar('rosa@correo.com', '123456', '123456'), isTrue);
       expect(auth.registrado?.cafeteriaSolicitada, 'c1');
     });
@@ -42,6 +43,7 @@ void main() {
       final vm = RegistroViewModel(auth, perfiles: MockPerfilRepository());
       expect(vm.cafeterias, isEmpty);
       expect(vm.continuar('Ana', 'López', ''), isTrue);
+      vm.aceptarTerminos(true);
       await vm.registrar('ana@utng.edu.mx', '123456', '123456');
       expect(auth.registrado?.cafeteriaSolicitada, isNull);
     });

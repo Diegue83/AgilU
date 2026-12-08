@@ -105,6 +105,7 @@ void main() {
       final auth = MockAuthRepository();
       final vm = RegistroViewModel(auth);
       expect(vm.continuar(' Ana ', 'López', '(418) 123 4567'), isTrue);
+      vm.aceptarTerminos(true);
       expect(vm.paso, 1);
       expect(
           await vm.registrar(' ana@utng.edu.mx ', '123456', '123456'), isTrue);

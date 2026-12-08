@@ -155,6 +155,15 @@ Para reemplazar un release existente, incrementa el número de compilación de
 al subirla con `git push --force origin vX.Y.Z`, el workflow reemplaza los dos
 assets y las notas del release.
 
+## Aviso de privacidad y términos
+
+`sitio/` tiene el aviso de privacidad, los términos y condiciones y la página para
+eliminar la cuenta. El workflow `Páginas` los publica en GitHub Pages
+(`https://diegue83.github.io/AgilU/`) cuando cambian en `main`, y se niega a publicar si
+queda algún dato por llenar (`[[...]]`). Son las ligas que pide Google Play (política
+de privacidad y eliminación de cuenta) y las que abre la app: al crear la cuenta hay
+que aceptar los términos y el aviso, y en *Mi cuenta* están las dos ligas.
+
 ## Estructura
 
 ```
