@@ -84,6 +84,7 @@ void main() {
       await _esperar();
       emp.elegirCafeteria('c1');
       emp.continuar('Rosa', 'Medina', '');
+      emp.aceptarTerminos(true);
       await emp.registrar('rosa@correo.com', '123456', '123456');
       expect(avisos.enviados, [(EventoAviso.solicitud, null)]);
 
@@ -91,6 +92,7 @@ void main() {
       final alumno = RegistroViewModel(MockAuthRepository(),
           perfiles: MockPerfilRepository(), avisos: avisos2);
       alumno.continuar('Ana', 'López', '');
+      alumno.aceptarTerminos(true);
       await alumno.registrar('ana@utng.edu.mx', '123456', '123456');
       expect(avisos2.enviados, isEmpty);
     });

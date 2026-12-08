@@ -24,6 +24,7 @@ import 'package:agilu/ui/comun/contadores.dart';
 import 'package:flutter/material.dart';
 import 'package:agilu/data/models/ticket.dart';
 import 'package:agilu/data/models/pedido_panel.dart';
+import 'package:agilu/ui/auth/registro_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -563,6 +564,17 @@ void main() {
 
     await tester.enterText(
         find.widgetWithText(TextField, 'Confirma la contraseña'), '123456');
+    await tester.pumpAndSettle();
+    await tester
+        .ensureVisible(find.widgetWithText(FilledButton, 'Crear cuenta'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Crear cuenta'));
+    await tester.pump();
+    // Sin aceptar los términos no se crea la cuenta.
+    expect(find.text(RegistroViewModel.avisoTerminos), findsOneWidget);
+    expect(auth.registrado, isNull);
+
+    await tester.ensureVisible(find.byKey(const Key('acepta-terminos')));
+    await tester.tap(find.byKey(const Key('acepta-terminos')));
     await tester.pumpAndSettle();
     await tester
         .ensureVisible(find.widgetWithText(FilledButton, 'Crear cuenta'));

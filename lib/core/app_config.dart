@@ -33,6 +33,12 @@ class AppConfig {
       'REPOSITORIO_RELEASES',
       defaultValue: 'Diegue83/AgilU');
 
+  /// Páginas legales publicadas en GitHub Pages (carpeta sitio/).
+  static const String sitioLegal = 'https://diegue83.github.io/AgilU';
+  static const String urlPrivacidad = '$sitioLegal/privacidad.html';
+  static const String urlTerminos = '$sitioLegal/terminos.html';
+  static const String urlEliminarCuenta = '$sitioLegal/eliminar-cuenta.html';
+
   /// HU-23: pedidos sin recoger en 30 días que bloquean nuevos pedidos.
   /// Debe coincidir con CrearPedido en dataconnect/agilu/mutations.gql.
   static const int limiteNoRecogidos = 3;

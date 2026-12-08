@@ -64,6 +64,10 @@ configuración de Firebase. No se encontraron credenciales.
   `github.com/<repo>/releases/download/`, comprueba el SHA-256 publicado antes de
   abrir el instalador y Android rechaza cualquier APK firmado con otra llave. La app
   no usa token de GitHub; solo lee el release público.
+- **Aviso de privacidad y términos**: `sitio/privacidad.html` describe qué datos se
+  tratan, para qué, con qué proveedores (Firebase y Supabase, con servidores fuera de
+  México) y cómo ejercer los derechos ARCO; `sitio/eliminar-cuenta.html` explica qué se
+  borra y qué se conserva sin identificación. El registro exige aceptar ambos.
 - **Solicitudes de trabajo**: quien se registra como empleado queda sin rol y con una
   solicitud; el servidor le impide hacer pedidos y solo el encargado de esa cafetería
   la aprueba (pasa a empleado) o la rechaza. La única consulta sin sesión expone

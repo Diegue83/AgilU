@@ -1,0 +1,40 @@
+name: Páginas
+
+# Publica sitio/ (aviso de privacidad, términos y eliminación de cuenta) en
+# GitHub Pages: https://diegue83.github.io/AgilU/
+on:
+  push:
+    branches: [main]
+    paths: ['sitio/**', '.github/workflows/paginas.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: paginas
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    name: Publicar páginas legales
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: No hay datos pendientes
+        run: |
+          if grep -rn '\[\[' sitio/; then
+            echo "Hay datos por llenar ([[...]]) en sitio/: no se publica."
+            exit 1
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+      - id: despliegue
+        uses: actions/deploy-pages@v4
