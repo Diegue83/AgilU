@@ -1,7 +1,7 @@
 name: agilu
 description: ÁgilU - App móvil para pre-ordenar alimentos en cafeterías universitarias.
 publish_to: "none"
-version: 1.1.2+5
+version: 1.2.0+6
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -32,4 +32,6 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
+  # Sin --flavor se compila el APK de GitHub; Google Play usa --flavor play.
+  default-flavor: github
   uses-material-design: true

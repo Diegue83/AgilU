@@ -2,6 +2,8 @@ name: Release
 
 # Al subir una etiqueta vX.Y.Z se compila el APK firmado con la llave de
 # release, se calcula su SHA-256 y se publica el release con los dos archivos.
+# También se compila el paquete de Google Play (.aab), que se guarda como
+# artefacto del workflow para subirlo a la consola de Play.
 # Si la etiqueta ya existe, se actualizan las notas y se reemplazan los assets.
 on:
   push:
@@ -77,22 +79,31 @@ jobs:
             echo "Faltan las variables SUPABASE_URL y SUPABASE_KEY del repositorio"
             exit 1
           fi
-          flutter build apk --release \
+          flutter build apk --release --flavor github \
+            --dart-define=SUPABASE_URL="$SUPABASE_URL" \
+            --dart-define=SUPABASE_KEY="$SUPABASE_KEY"
+          flutter build appbundle --release --flavor play \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_KEY="$SUPABASE_KEY"
 
       - name: La firma es la llave de release, no la de depuración
         run: |
           apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk | tee firmas.txt
+          "$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-github-release.apk | tee firmas.txt
           if grep -q "CN=Android Debug" firmas.txt; then
             echo "El APK quedó firmado con la llave de depuración"
+            exit 1
+          fi
+          keytool -printcert -jarfile build/app/outputs/bundle/playRelease/app-play-release.aab | tee firmas-aab.txt
+          if grep -q "CN=Android Debug" firmas-aab.txt; then
+            echo "El paquete de Play quedó firmado con la llave de depuración"
             exit 1
           fi
 
       - name: APK y su SHA-256
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk "AgilU-$VERSION.apk"
+          cp build/app/outputs/flutter-apk/app-github-release.apk "AgilU-$VERSION.apk"
+          cp build/app/outputs/bundle/playRelease/app-play-release.aab "AgilU-$VERSION-play.aab"
           sha256sum "AgilU-$VERSION.apk" > "AgilU-$VERSION.apk.sha256"
           cat "AgilU-$VERSION.apk.sha256"
 
@@ -115,6 +126,15 @@ jobs:
               "AgilU-$VERSION.apk" "AgilU-$VERSION.apk.sha256" \
               --title "ÁgilU $VERSION" --notes-file "$notas" --verify-tag
           fi
+
+      # El .aab no va al release público: se descarga desde el resumen del
+      # workflow y se sube a la consola de Google Play.
+      - name: Paquete para Google Play
+        uses: actions/upload-artifact@v4
+        with:
+          name: AgilU-${{ env.VERSION }}-play
+          path: AgilU-${{ env.VERSION }}-play.aab
+          retention-days: 30
 
       - name: Borrar la llave del runner
         if: always()

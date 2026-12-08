@@ -22,7 +22,7 @@ val llaveRelease = Properties().apply {
 val conLlaveRelease = llaveRelease.getProperty("storeFile") != null
 
 android {
-    namespace = "com.example.agilu"
+    namespace = "com.tonacode.agilu"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -37,7 +37,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.agilu"
+        applicationId = "com.tonacode.agilu"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -54,6 +54,19 @@ android {
                 keyAlias = llaveRelease.getProperty("keyAlias")
                 keyPassword = llaveRelease.getProperty("keyPassword")
             }
+        }
+    }
+
+    // github: APK de los releases de GitHub, que se actualiza solo desde ahí.
+    // play: paquete para Google Play, sin actualizador ni permiso para instalar
+    // APK (la política de Play no permite actualizarse por otro medio).
+    flavorDimensions += "canal"
+    productFlavors {
+        create("github") {
+            dimension = "canal"
+        }
+        create("play") {
+            dimension = "canal"
         }
     }
 

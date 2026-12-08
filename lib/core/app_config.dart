@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 /// Configuración global de la app.
 class AppConfig {
   /// false = la app corre con datos de ejemplo (sin Firebase).
@@ -26,6 +28,10 @@ class AppConfig {
   static const String supabaseKey = String.fromEnvironment('SUPABASE_KEY');
   static bool get usarSupabase =>
       supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty;
+
+  /// La versión de Google Play se actualiza desde la tienda: no busca releases
+  /// de GitHub ni pide permiso para instalar APK.
+  static bool get esVersionPlay => appFlavor == 'play';
 
   /// Repositorio público de GitHub cuyos releases traen el APK firmado y su
   /// suma SHA-256. La app solo lee el último release; no usa token.
