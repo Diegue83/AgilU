@@ -16,7 +16,7 @@ dependencies:
   image_picker: ^1.2.4
   cloud_functions: ^5.6.2
   qr_flutter: ^4.1.0
-  mobile_scanner: ^7.5.0
+  mobile_scanner: ^7.5.1
   firebase_messaging: 15.2.10
   storage_client: ^2.8.1
   http: ^1.6.0
