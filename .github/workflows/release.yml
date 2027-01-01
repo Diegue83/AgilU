@@ -130,7 +130,7 @@ jobs:
       # El .aab no va al release público: se descarga desde el resumen del
       # workflow y se sube a la consola de Google Play.
       - name: Paquete para Google Play
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: AgilU-${{ env.VERSION }}-play
           path: AgilU-${{ env.VERSION }}-play.aab
